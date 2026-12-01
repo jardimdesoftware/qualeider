@@ -1,4 +1,4 @@
-import { ArgumentsHost, NotFoundException } from '@nestjs/common';
+import { ArgumentsHost, HttpException, NotFoundException } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import { HttpExceptionFilter } from '@/common/filters/http-exception.filter';
 
@@ -45,5 +45,27 @@ describe('HttpExceptionFilter', () => {
     const body = json.mock.calls[0][0];
     expect(body.message).toEqual(['Usuário não encontrado.']);
     expect(body.error).toBe('NotFoundException');
+  });
+
+  it('usa a resposta em texto de uma HttpException como mensagem', () => {
+    const filter = new HttpExceptionFilter();
+    const { host, status, json } = createHost();
+
+    filter.catch(new HttpException('Texto simples', 400), host);
+
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json.mock.calls[0][0].message).toEqual(['Texto simples']);
+  });
+
+  it('responde 500 genérico para erros que não são HttpException', () => {
+    const filter = new HttpExceptionFilter();
+    const { host, status, json } = createHost();
+
+    filter.catch(new Error('falha interna com detalhe'), host);
+
+    expect(status).toHaveBeenCalledWith(500);
+    const body = json.mock.calls[0][0];
+    expect(body.error).toBe('InternalServerError');
+    expect(body.message).toEqual(['Internal server error']);
   });
 });
