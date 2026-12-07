@@ -86,6 +86,7 @@ Consulte o [guia de contribuição](CONTRIBUTING.md) antes de abrir issues, bran
 
 ## Operação e conformidade
 
+- [Manual de Uso do Sistema](https://github.com/jardimdesoftware/qualeider/wiki/Manual-de-Uso)
 - [Guia de Segurança e Privacidade](docs/SECURITY_AND_PRIVACY.md)
 - [VM pública, TLS, Portainer e observabilidade](docs/operations/PRODUCTION.md)
 - [Teste de carga básico com k6](k6/README.md)
