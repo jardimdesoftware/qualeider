@@ -1,0 +1,11 @@
+apiVersion: 1
+
+# Carrega os dashboards versionados em observability/grafana/provisioning/dashboards/json.
+providers:
+  - name: QuaLact
+    folder: QuaLact
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards/json
