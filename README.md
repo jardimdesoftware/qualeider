@@ -14,7 +14,9 @@
 ![OWASP ZAP](https://github.com/jardimdesoftware/qualeider/actions/workflows/owasp-zap.yml/badge.svg)
 ![Vulnerabilidades](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/vulnerabilidades.svg)
 ![Cobertura backend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/cobertura-backend.svg)
+![Branches backend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/branches-backend.svg)
 ![Cobertura frontend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/cobertura-frontend.svg)
+![Branches frontend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/branches-frontend.svg)
 
 # 🐄🥛 QuaLact
 

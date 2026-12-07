@@ -2,11 +2,12 @@
 # Coverage Badge — QuaLact
 # =============================================================================
 # A cada merge na main que mexe no backend ou no frontend, roda os testes com
-# cobertura e publica dois badges no branch "badges", exibidos no README:
-#   - cobertura-backend.svg  (testes unitários do backend)
-#   - cobertura-frontend.svg (camada de lógica do frontend: hooks, lib,
-#     schemas, services e utils)
-# O número publicado é o de linhas cobertas, o mesmo que os gates de 70% usam.
+# cobertura e publica quatro badges no branch "badges", exibidos no README:
+#   - cobertura-backend.svg / branches-backend.svg (testes unitários do backend)
+#   - cobertura-frontend.svg / branches-frontend.svg (camada de lógica do
+#     frontend: hooks, lib, schemas, services e utils)
+# "cobertura" é o percentual de linhas (o mesmo dos gates de 70%) e
+# "branches" é o percentual de caminhos de if/else/ternário cobertos.
 # =============================================================================
 
 name: Generate Coverage Badges
@@ -58,22 +59,24 @@ jobs:
         run: |
           mkdir -p out
           badge() {
-            local label="$1" summary="$2" file="$3"
+            local label="$1" summary="$2" file="$3" metric="$4" what="$5"
             local pct color
-            pct=$(jq '.total.lines.pct' "$summary")
+            pct=$(jq ".total.${metric}.pct" "$summary")
             pct=$(printf '%.1f' "$pct")
             if awk "BEGIN{exit !($pct >= 80)}"; then color=brightgreen
             elif awk "BEGIN{exit !($pct >= 70)}"; then color=yellow
             else color=red; fi
             echo "$label: $pct% ($color)"
-            echo "- **$label:** $pct% das linhas" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **$label:** $pct% $what" >> "$GITHUB_STEP_SUMMARY"
             curl -sf "https://img.shields.io/badge/${label// /%20}-${pct}%25-${color}.svg" -o "out/$file"
           }
           echo "### Cobertura publicada" >> "$GITHUB_STEP_SUMMARY"
-          badge "cobertura backend" backend/coverage/unit/coverage-summary.json cobertura-backend.svg
-          badge "cobertura frontend" frontend/coverage/coverage-summary.json cobertura-frontend.svg
+          badge "cobertura backend" backend/coverage/unit/coverage-summary.json cobertura-backend.svg lines "das linhas"
+          badge "branches backend" backend/coverage/unit/coverage-summary.json branches-backend.svg branches "dos branches"
+          badge "cobertura frontend" frontend/coverage/coverage-summary.json cobertura-frontend.svg lines "das linhas"
+          badge "branches frontend" frontend/coverage/coverage-summary.json branches-frontend.svg branches "dos branches"
 
       - name: Publicar no branch badges
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash .github/scripts/publish-badges.sh out/cobertura-backend.svg out/cobertura-frontend.svg
+        run: bash .github/scripts/publish-badges.sh out/cobertura-backend.svg out/branches-backend.svg out/cobertura-frontend.svg out/branches-frontend.svg
