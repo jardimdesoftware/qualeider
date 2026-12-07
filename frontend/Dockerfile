@@ -10,7 +10,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1: Instalar dependências
 # ---------------------------------------------------------------------------
-FROM node:24-alpine AS deps
+FROM node:25-alpine AS deps
 
 # Argumentos de build para multi-arch (informativo)
 ARG TARGETPLATFORM
@@ -29,7 +29,7 @@ RUN npm ci
 # ---------------------------------------------------------------------------
 # Stage 2: Build da aplicação
 # ---------------------------------------------------------------------------
-FROM node:24-alpine AS builder
+FROM node:25-alpine AS builder
 
 WORKDIR /usr/appFrontend
 
@@ -52,7 +52,7 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 # Stage 3: Imagem de produção
 # ---------------------------------------------------------------------------
-FROM node:24-alpine AS runner
+FROM node:25-alpine AS runner
 
 WORKDIR /usr/appFrontend
 
