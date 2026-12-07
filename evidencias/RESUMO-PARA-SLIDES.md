@@ -2,17 +2,17 @@
 
 ## Publicação e domínio
 
-- Configurei o domínio `alexandrejota.me` como URL canônica do Qualeider.
+- Configurei o domínio `alexandrejota.me` como URL canônica do QuaLact.
 - Confirmei a propagação DNS para o IP público `150.136.88.141`.
 - Preparei redirecionamentos de `www` e do endereço antigo `qualact`.
-- Separei os serviços na VM: EduTrace na porta interna 8080 e Qualeider na 8081.
-- Corrigi o fallback do Nginx que exibia o EduTrace no domínio do Qualeider.
+- Separei os serviços na VM: EduTrace na porta interna 8080 e QuaLact na 8081.
+- Corrigi o fallback do Nginx que exibia o EduTrace no domínio do QuaLact.
 - Alinhei CORS, autenticação Google, health checks e documentação.
 - Preparei Nginx e certificado HTTPS para os três nomes do domínio.
 
 ## Testes de carga
 
-- Criei um cenário k6 controlado para o Qualeider.
+- Criei um cenário k6 controlado para o QuaLact.
 - Limitei a carga a 10 usuários virtuais durante 1 minuto.
 - Testei apenas páginas públicas, sem criar ou alterar dados.
 - Defini critérios: menos de 1% de falhas, mais de 99% dos checks aprovados e
@@ -32,18 +32,18 @@
 - DNS: configurado e propagado.
 - Código e automação: preparados e validados estaticamente.
 - Roteamento incorreto identificado: o host padrão do EduTrace respondia pelo
-  domínio do Qualeider.
+  domínio do QuaLact.
 - Correção preparada: porta exclusiva, virtual host próprio e certificado TLS.
 - Teste k6 em produção: etapa seguinte após a validação do domínio.
 
 ## Resultado do deploy
 
-- Qualeider publicado com sucesso em `https://alexandrejota.me`.
+- QuaLact publicado com sucesso em `https://alexandrejota.me`.
 - HTTPS válido com renovação automática.
 - EduTrace preservado em `https://edutrace.ruancarvalho.me`.
 - Redirecionamentos `www` e `qualact` validados.
 
-## Resultado k6 do Qualeider
+## Resultado k6 do QuaLact
 
 - 822 requisições em 60,7 segundos.
 - 274 iterações concluídas, sem interrupções.

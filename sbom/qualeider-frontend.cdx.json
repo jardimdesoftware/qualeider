@@ -75,7 +75,7 @@
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.description",
-          "value": "Frontend Next.js for Qualeider platform"
+          "value": "Frontend Next.js for QuaLact platform"
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.licenses",
@@ -91,11 +91,11 @@
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.title",
-          "value": "Qualeider Frontend"
+          "value": "QuaLact Frontend"
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.vendor",
-          "value": "Qualeider"
+          "value": "QuaLact"
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.version",

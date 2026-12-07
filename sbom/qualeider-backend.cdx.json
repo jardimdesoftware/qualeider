@@ -147,7 +147,7 @@
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.description",
-          "value": "Backend API for Qualeider platform"
+          "value": "Backend API for QuaLact platform"
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.licenses",
@@ -163,11 +163,11 @@
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.title",
-          "value": "Qualeider Backend"
+          "value": "QuaLact Backend"
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.vendor",
-          "value": "Qualeider"
+          "value": "QuaLact"
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.version",

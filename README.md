@@ -14,7 +14,9 @@
 ![OWASP ZAP](https://github.com/jardimdesoftware/qualeider/actions/workflows/owasp-zap.yml/badge.svg)
 ![Vulnerabilidades](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/vulnerabilidades.svg)
 ![Cobertura backend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/cobertura-backend.svg)
+![Branches backend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/branches-backend.svg)
 ![Cobertura frontend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/cobertura-frontend.svg)
+![Branches frontend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/branches-frontend.svg)
 
 # 🐄🥛 QuaLact
 
@@ -23,6 +25,8 @@ apoiando o IFPE e os produtores no acompanhamento da produção leiteira com
 mais organização, rastreabilidade e segurança.
 
 Acesse agora pelo [link](https://alexandrejota.me/).
+
+> **Nome do app:** o produto se chama **QuaLact** em toda a interface e documentação. `qualeider` é só o identificador técnico do repositório, das imagens Docker e do banco de dados.
 
 ## 💻 Tecnologias Utilizadas
 

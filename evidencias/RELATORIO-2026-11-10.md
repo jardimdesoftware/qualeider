@@ -2,8 +2,8 @@
 
 ## Objetivo
 
-Publicar o Qualeider em `https://alexandrejota.me` e preparar um teste k6
-controlado em produção para o Qualeider.
+Publicar o QuaLact em `https://alexandrejota.me` e preparar um teste k6
+controlado em produção para o QuaLact.
 
 ## Evidências coletadas
 
@@ -14,7 +14,7 @@ controlado em produção para o Qualeider.
   CNAME para o domínio raiz.
 - `edutrace.ruancarvalho.me` também resolve para `150.136.88.141`.
 - Os testes TCP para `150.136.88.141` nas portas 22, 80 e 443 falharam.
-- As requisições HTTPS para Qualeider e EduTrace falharam por conexão recusada
+- As requisições HTTPS para QuaLact e EduTrace falharam por conexão recusada
   ou indisponível. Portanto, a VM/rede é o bloqueio atual, não o DNS.
 - Em uma validação posterior pelo navegador do responsável, `alexandrejota.me`
   exibiu o login do EduTrace sem mudar a URL da barra. Isso prova que não era um
@@ -27,17 +27,17 @@ controlado em produção para o Qualeider.
 
 ## Alterações preparadas
 
-- URL canônica do Qualeider alterada para `https://alexandrejota.me`.
+- URL canônica do QuaLact alterada para `https://alexandrejota.me`.
 - CORS, callback Google, URL do frontend, health checks, ZAP, README e
   `security.txt` alinhados ao novo domínio.
 - Nginx do host preparado para servir o domínio raiz e redirecionar `www` e
   `qualact` para a URL canônica.
-- Porta interna do Qualeider alterada para `127.0.0.1:8081`; o EduTrace continua
+- Porta interna do QuaLact alterada para `127.0.0.1:8081`; o EduTrace continua
   isolado em `127.0.0.1:8080`.
 - Virtual host padrão de bloqueio adicionado para impedir que domínios sem
   configuração sejam entregues por outra aplicação da VM.
 - Instrução Certbot preparada para certificado SAN com os três nomes.
-- Teste k6 do Qualeider limitado a 10 VUs, somente leitura e com
+- Teste k6 do QuaLact limitado a 10 VUs, somente leitura e com
   interrupção automática quando os thresholds falham.
 - Resultado completo dos testes exportado em JSON e armazenado por 90 dias nos
   artefatos do GitHub Actions.
@@ -69,19 +69,19 @@ execução real contra os serviços disponíveis.
 
 ## Atualização após o deploy — 10/11/2026
 
-- A stack completa do Qualeider foi publicada em `127.0.0.1:8081` e respondeu
+- A stack completa do QuaLact foi publicada em `127.0.0.1:8081` e respondeu
   ao health check interno.
 - O certificado Let's Encrypt foi emitido para `alexandrejota.me`,
   `www.alexandrejota.me` e `qualact.alexandrejota.me`, com expiração em
   09/02/2027 e renovação automática configurada pelo Certbot.
-- `https://alexandrejota.me` passou a entregar o Qualeider e redirecionar para
+- `https://alexandrejota.me` passou a entregar o QuaLact e redirecionar para
   `/login`.
 - `www` e `qualact` passaram a redirecionar para o domínio raiz.
 - `https://edutrace.ruancarvalho.me` permaneceu respondendo pelo EduTrace.
 - O endpoint `/api/health` continua intencionalmente restrito à rede interna;
   a verificação pública foi ajustada para validar a página de login.
 
-## Resultado k6 — Qualeider
+## Resultado k6 — QuaLact
 
 - Execução com artefato: GitHub Actions `42946387352`, em 10/11/2026.
 - Carga: rampa controlada até 10 usuários virtuais durante 1 minuto.
