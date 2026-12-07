@@ -24,6 +24,8 @@ mais organização, rastreabilidade e segurança.
 
 Acesse agora pelo [link](https://alexandrejota.me/).
 
+> **Nome do app:** o produto se chama **QuaLact** em toda a interface e documentação. `qualeider` é só o identificador técnico do repositório, das imagens Docker e do banco de dados.
+
 ## 💻 Tecnologias Utilizadas
 
 - **Front-end:** Next.js, React e Tailwind CSS
