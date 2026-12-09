@@ -14,6 +14,8 @@ mantém o sistema.
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-09
+
 ### Added
 - Testes do frontend na esteira, com cobertura mínima de 70% na camada de
   lógica (hooks, serviços, schemas e utilitários) (#417).
@@ -21,6 +23,14 @@ mantém o sistema.
 ### Removed
 - Código do frontend sem uso desde a remoção da Associação: busca de CEP/IBGE,
   máscaras e validação de CPF/CNPJ. A CSP deixa de liberar ViaCEP e IBGE (#417).
+
+### Pull requests
+- docs: padroniza o nome do app como QuaLact (#445)
+- ci: publica badges de cobertura de branches no README (#446)
+- test(backend): amplia cobertura unitária dos pontos do relatório (#451)
+- feat(observabilidade): provisiona dashboard da API no Grafana (#452)
+- docs: adiciona link do Manual de Uso no README (#453)
+- fix(security): update vulnerable npm dependencies (#454)
 
 ## [0.9.0] - 2026-11-16
 
@@ -307,7 +317,8 @@ mantém o sistema.
 - Primeira versão publicada: backend NestJS + Prisma, frontend Next.js,
   imagens multi-arquitetura no GHCR.
 
-[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.3...HEAD
+[0.9.3]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.2...v0.9.3
 [0.9.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.6.0...v0.7.0
