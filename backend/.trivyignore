@@ -12,4 +12,4 @@
 # =============================================================================
 
 CVE-2026-31789 # OpenSSL: applies only to 32-bit platforms; published images support linux/amd64 and linux/arm64 (2026-08-17).
-CVE-2026-136270 # glibc: requires an AT_SECURE executable; the nonroot distroless runtime contains no setuid/setgid executables (2026-12-09).
+CVE-2026-136270 # glibc: requires an AT_SECURE executable; the nonroot distroless runtime contains no setuid/setgid executables (2026-12-09; review by 2027-01-08).

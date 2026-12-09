@@ -455,6 +455,7 @@ jobs:
           platforms: linux/amd64
           load: true
           push: false
+          pull: true
           tags: qualeider-backend:pr-security
           cache-from: type=gha
           cache-to: type=gha,mode=max,ignore-error=true
@@ -557,6 +558,7 @@ jobs:
           file: backend/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          pull: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.resolve_tag.outputs.image_tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
