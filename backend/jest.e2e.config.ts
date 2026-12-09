@@ -1,10 +1,10 @@
 import * as dotenv from 'dotenv';
-import * as path from 'path';
+import { fileURLToPath } from 'node:url';
 
-dotenv.config({ path: path.resolve(__dirname, '.env.test') });
+dotenv.config({ path: fileURLToPath(new URL('.env.test', import.meta.url)) });
 
 import type { Config } from 'jest';
-import baseConfig from './jest.config';
+import baseConfig from './jest.config.ts';
 
 const config: Config = {
   ...baseConfig,
