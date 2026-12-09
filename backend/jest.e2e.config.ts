@@ -4,7 +4,7 @@ import * as path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '.env.test') });
 
 import type { Config } from 'jest';
-import baseConfig from './jest.config';
+import baseConfig from './jest.config.ts';
 
 const config: Config = {
   ...baseConfig,

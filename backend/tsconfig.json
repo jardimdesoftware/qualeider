@@ -38,6 +38,7 @@
     "src/animals/**",
     "src/daily-collections/**",
     "src/users/**",
-    "dist/**"
+    "dist/**",
+    "jest*.config.ts"
   ]
 }
