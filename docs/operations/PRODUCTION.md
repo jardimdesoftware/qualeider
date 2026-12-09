@@ -95,6 +95,12 @@ ssh -L 3002:127.0.0.1:3002 usuario@vm
 
 O Prometheus coleta métricas da API e containers, o Promtail envia logs Docker ao Loki e a instrumentação OpenTelemetry envia traces ao Tempo. Os três datasources são provisionados no Grafana. Nunca publique as portas administrativas diretamente.
 
+Com o túnel aberto, acesse `http://localhost:3002` e abra **Dashboards → QuaLact → QuaLact — API**. O dashboard é provisionado a partir de `observability/grafana/provisioning/dashboards/json/qualact-api.json` e mostra:
+
+- **Métricas (Prometheus):** requisições por segundo, percentual de erros 5xx, latência p50/p95/p99, se a API está no ar, memória do processo e atraso do event loop;
+- **Logs (Loki):** os logs do container do backend e as linhas com erro por minuto;
+- **Traces (Tempo):** os traces mais recentes do serviço `qualeider-backend`.
+
 ## Aceite
 
 - cobertura e gates de segurança verdes na `main`;
