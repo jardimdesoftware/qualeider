@@ -6,7 +6,7 @@
 #   - cobertura-backend.svg / branches-backend.svg (testes unitários do backend)
 #   - cobertura-frontend.svg / branches-frontend.svg (camada de lógica do
 #     frontend: hooks, lib, schemas, services e utils)
-# "cobertura" é o percentual de linhas (o mesmo dos gates de 70%) e
+# "cobertura" é o percentual de linhas (o mesmo dos gates de 90%) e
 # "branches" é o percentual de caminhos de if/else/ternário cobertos.
 # =============================================================================
 
