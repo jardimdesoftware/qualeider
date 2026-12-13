@@ -72,6 +72,11 @@ Detalhes de responsabilidades na [Wiki](https://github.com/jardimdesoftware/qual
 
 > Ainda não há um link de protótipo (Figma ou similar) publicado — pendente.
 
+## 🗂️ Gestão do projeto
+
+- **Backlog e sprints:** [GitHub Projects](https://github.com/orgs/jardimdesoftware/projects/1)
+- **User stories:** [Wiki](https://github.com/jardimdesoftware/qualeider/wiki/User-Stories); cada tarefa vira uma issue e cada PR cita a issue (`Closes #N`).
+
 ## 📖 Documentação
 
 A documentação de arquitetura, modelagem de dados, plano de testes e outros documentos do projeto estão na [Wiki](https://github.com/jardimdesoftware/qualeider/wiki). As revisões de código seguem os responsáveis definidos em [CODEOWNERS](.github/CODEOWNERS).
