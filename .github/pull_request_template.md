@@ -12,6 +12,14 @@
 
 ---
 
+## Issue relacionada
+
+> Todo PR precisa de uma issue. Use `Closes #N` quando o PR resolve a issue, ou `Refs #N` quando é só uma parte dela.
+
+Closes #
+
+---
+
 ## Descrição
 
 Explique de forma objetiva o que foi feito neste PR, incluindo contexto, propósito da mudança e possíveis impactos.

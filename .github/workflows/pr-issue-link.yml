@@ -1,0 +1,41 @@
+# =============================================================================
+# Rastreabilidade — QuaLact
+# =============================================================================
+# Garante a corrente story → issue → PR: todo PR precisa citar a issue que ele
+# resolve (Closes #N, Refs #N) no corpo ou ter o número da issue no nome da
+# branch (ex.: feat/123-descricao). PRs de bots (Dependabot e o PR automático
+# do CHANGELOG) ficam de fora.
+# =============================================================================
+
+name: Rastreabilidade
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  issue-vinculada:
+    name: PR vinculado a uma issue
+    if: github.actor != 'dependabot[bot]' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Conferir referência à issue
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          issues=$(printf '%s' "$BODY" | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?)[[:space:]]+#[0-9]+' | grep -oE '#[0-9]+' | sort -u | tr '\n' ' ')
+          from_branch=$(printf '%s' "$BRANCH" | grep -oE '^[a-z]+/[0-9]+' | grep -oE '[0-9]+$' || true)
+
+          if [ -n "$issues" ]; then
+            echo "Issues citadas no PR: $issues" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$from_branch" ]; then
+            echo "Issue pelo nome da branch: #$from_branch" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::O PR não cita nenhuma issue. Adicione 'Closes #N' (ou 'Refs #N') na seção 'Issue relacionada' do template, ou use uma branch no formato tipo/N-descricao."
+            exit 1
+          fi

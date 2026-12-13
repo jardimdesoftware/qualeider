@@ -4,8 +4,9 @@ Obrigado por contribuir com o QuaLact!
 
 ## Fluxo de Trabalho
 
-1. Crie uma branch a partir da `main`: `git checkout -b feature/minha-feature`
-2. Faça seus commits usando **Conventional Commits**:
+1. Abra (ou escolha) a **issue** da tarefa. Toda mudança começa por uma issue, ligada à user story da Wiki quando houver.
+2. Crie uma branch a partir da `main` com o tipo e o número da issue: `git checkout -b feat/123-cadastro-ovelhas`
+3. Faça seus commits usando **Conventional Commits**:
    - `feat: adiciona cadastro de ovelhas`
    - `fix: corrige erro no calculo de gordura`
    - `style: formatação de código`
@@ -14,7 +15,7 @@ Obrigado por contribuir com o QuaLact!
    - `perf: melhoria de performance`
    - `test: adição de testes`
    - `chore: atualização de configurações`
-3. Abra um Pull Request para a branch `main`.
+4. Abra um Pull Request para a branch `main` com `Closes #123` na seção **Issue relacionada**. O workflow **Rastreabilidade** confere o vínculo.
 
 ## Padrões
 
