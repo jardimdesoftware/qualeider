@@ -23,7 +23,7 @@ const config = {
   ],
   coverageReporters: ["text", "text-summary", "json-summary", "lcov"],
   coverageThreshold: {
-    global: { statements: 70, branches: 70, functions: 70, lines: 70 },
+    global: { statements: 90, branches: 90, functions: 90, lines: 90 },
   },
 };
 

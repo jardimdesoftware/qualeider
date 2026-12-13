@@ -6,8 +6,11 @@
 # PRs da release (.github/scripts/changelog-release.mjs).
 #
 # A main é protegida, então a atualização vai por PR (branch changelog/vX.Y.Z).
-# Requer em Settings → Actions → General: "Allow GitHub Actions to create and
-# approve pull requests". Sem isso, o run avisa e mostra a seção no resumo.
+# Para abrir o PR, usa o secret CHANGELOG_TOKEN (token fine-grained deste
+# repositório com Contents e Pull requests: Read and write) ou, sem ele, o
+# GITHUB_TOKEN, que precisa de "Allow GitHub Actions to create and approve pull
+# requests" em Settings → Actions → General. Se nenhum dos dois funcionar, o
+# run abre uma issue pedindo o PR manual, para a versão não ficar de fora.
 # =============================================================================
 
 name: Changelog
@@ -24,6 +27,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: changelog
@@ -86,7 +90,8 @@ jobs:
       - name: Abrir PR com o CHANGELOG
         if: steps.section.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.CHANGELOG_TOKEN || secrets.GITHUB_TOKEN }}
+          ISSUE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.release.outputs.tag }}
           BRANCH: ${{ steps.section.outputs.branch }}
         run: |
@@ -114,5 +119,10 @@ jobs:
           if ! gh pr create --base main --head "$BRANCH" \
               --title "docs(changelog): registra a versão ${TAG#v}" \
               --body-file "$RUNNER_TEMP/body.md"; then
-            echo "::warning::Não foi possível abrir o PR. Ative 'Allow GitHub Actions to create and approve pull requests' em Settings → Actions → General, ou abra o PR do branch $BRANCH manualmente."
+            echo "::warning::Não foi possível abrir o PR. Configure o secret CHANGELOG_TOKEN ou ative 'Allow GitHub Actions to create and approve pull requests', ou abra o PR do branch $BRANCH manualmente."
+            GH_TOKEN="$ISSUE_TOKEN" gh issue create \
+              --title "docs(changelog): abrir o PR da versão ${TAG#v}" \
+              --label documentation \
+              --body "O workflow gerou a seção do CHANGELOG para **$TAG** no branch \`$BRANCH\`, mas não conseguiu abrir o PR. Abra o PR desse branch para a main (ou configure o secret \`CHANGELOG_TOKEN\`)." \
+              || echo "::warning::Também não foi possível abrir a issue."
           fi
