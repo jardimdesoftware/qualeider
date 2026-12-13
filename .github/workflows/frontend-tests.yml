@@ -2,7 +2,7 @@ name: Frontend Tests
 
 # Roda lint e testes do frontend em todo PR para a main. O "Frontend CI/CD"
 # só roda quando o PR é fechado (para gerar a imagem), então este é o
-# workflow que barra um PR com teste quebrado ou cobertura abaixo de 70%.
+# workflow que barra um PR com teste quebrado ou cobertura abaixo de 90%.
 on:
   pull_request:
     branches:
@@ -47,7 +47,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Testes com cobertura (mínimo de 70%)
+      - name: Testes com cobertura (mínimo de 90%)
         run: npm run test:cov -- --ci
 
       - name: Resumo da cobertura
