@@ -14,13 +14,80 @@ mantém o sistema.
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-09
+
+### Added
+- Painel "QuaLact — API" provisionado no Grafana, com métricas (Prometheus),
+  logs do backend (Loki) e traces recentes (Tempo) (#452).
+- Badges de cobertura de branches do backend e do frontend, gerados por action
+  a cada merge na main (#446).
+- Testes unitários de parentesco, rebanho, leitura com escopo, envio de e-mail
+  e erros da API: backend de 93,6% para 99,5% das linhas (#451).
+- Link do Manual de Uso (Wiki) no README (#453).
+
+### Changed
+- Nome do app padronizado como QuaLact nos textos; `qualeider` fica só como
+  identificador técnico (#445).
+
+### Security
+- Dependências vulneráveis do backend e do frontend atualizadas (#454).
+
+### Pull requests
+- docs: padroniza o nome do app como QuaLact (#445)
+- ci: publica badges de cobertura de branches no README (#446)
+- test(backend): amplia cobertura unitária dos pontos do relatório (#451)
+- feat(observabilidade): provisiona dashboard da API no Grafana (#452)
+- docs: adiciona link do Manual de Uso no README (#453)
+- fix(security): update vulnerable npm dependencies (#454)
+
+## [0.9.2] - 2026-12-07
+
+### Security
+- Overrides para dompurify 3.5.1, minimatch 11.0.10 e ws 7.5.14, que
+  derrubavam o gate de vulnerabilidades do frontend; a exceção do picomatch
+  deixa de ser necessária (#447).
+
+### Pull requests
+- fix(deps): corrige dompurify, minimatch e ws no frontend (#447)
+
+## [0.9.1] - 2026-11-26
+
 ### Added
 - Testes do frontend na esteira, com cobertura mínima de 70% na camada de
   lógica (hooks, serviços, schemas e utilitários) (#417).
+- Validação das mensagens de commit com commitlint (#425).
+- Scan do OWASP ZAP depois de cada deploy em produção (#422).
+- Badges de cobertura no README (#423).
+- CODEOWNERS com os responsáveis pela revisão de código (#424).
+
+### Changed
+- Backend e frontend passam a usar a mesma versão, com uma release por versão
+  e CHANGELOG automático (#426).
+- CHANGELOG reorganizado com uma seção por versão, da v0.1.0 à v0.9.0 (#418).
 
 ### Removed
 - Código do frontend sem uso desde a remoção da Associação: busca de CEP/IBGE,
   máscaras e validação de CPF/CNPJ. A CSP deixa de liberar ViaCEP e IBGE (#417).
+- Arquivo de instruções de IA sem uso no frontend (#420).
+
+### Security
+- Exceção documentada e com prazo para o ReDoS do picomatch (#419).
+- Correção dos alertas do Dependabot do minimatch e do fast-uri (#421).
+- `effect` forçado para 3.22.1+ para corrigir ReDoS (#436).
+
+### Pull requests
+- chore(governance): define responsáveis por revisão de código (#424)
+- ci(security): exceção documentada e com prazo para o ReDoS do picomatch (#419)
+- ci(frontend): testes com cobertura mínima de 70% na esteira (#417)
+- docs(changelog): uma seção por versão, da v0.1.0 à v0.9.0 (#418)
+- chore(frontend): remove arquivo de instruções de IA não usado (#420)
+- fix(deps): corrige alertas do Dependabot do minimatch e do fast-uri (#421)
+- ci(zap): roda o scan do OWASP ZAP depois de cada deploy em produção (#422)
+- ci(badges): badges de cobertura e correção do badge de vulnerabilidades (#423)
+- ci(commits): valida mensagens de commit com commitlint (#425)
+- ci(release): mesma versão nas duas imagens, uma release por versão e CHANGELOG automático (#426)
+- chore(db): limpa dados de produção mantendo só o admin inicial (#435)
+- fix(deps): força effect 3.22.1+ para corrigir ReDoS (#436)
 
 ## [0.9.0] - 2026-11-16
 
@@ -307,7 +374,10 @@ mantém o sistema.
 - Primeira versão publicada: backend NestJS + Prisma, frontend Next.js,
   imagens multi-arquitetura no GHCR.
 
-[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.3...HEAD
+[0.9.3]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.2...v0.9.3
+[0.9.2]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.1...v0.9.2
+[0.9.1]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.6.0...v0.7.0
