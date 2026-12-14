@@ -14,6 +14,18 @@ mantém o sistema.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-14
+
+### Pull requests
+- test: eleva os gates de cobertura para 90% no backend e no frontend (#465)
+- docs(security): guia de privacidade cita a LGPD e os perfis atuais (#466)
+- docs(changelog): registra as versões 0.9.1, 0.9.2 e 0.9.3 (#467)
+- ci(badges): badge de vulnerabilidades sem depender do token do Dependabot (#468)
+- ci: exige vínculo entre PR e issue (#469)
+- docs(k6): análise do gargalo e sugestões de correção (#470)
+- ci: fixa por SHA as actions do badge de vulnerabilidades (#472)
+- refactor(frontend): corrige os 9 achados do GitHub Code Quality (#474)
+
 ## [0.9.3] - 2026-12-09
 
 ### Added
@@ -374,7 +386,8 @@ mantém o sistema.
 - Primeira versão publicada: backend NestJS + Prisma, frontend Next.js,
   imagens multi-arquitetura no GHCR.
 
-[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.3...HEAD
+[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.3...v0.10.0
 [0.9.3]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.0...v0.9.1
