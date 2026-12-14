@@ -1,0 +1,262 @@
+# =============================================================================
+# Observabilidade e Portainer em produção — QuaLact
+# =============================================================================
+# Liga na VM da OCI a stack de observabilidade (Prometheus, Loki, Promtail,
+# Tempo, OpenTelemetry Collector, cAdvisor e Grafana) e o Portainer, confere se
+# os sinais chegam e tira prints do Grafana, do Prometheus e do Portainer por
+# túnel SSH. Os prints ficam no artifact "evidencias-observabilidade".
+#
+# - Nenhuma porta administrativa é publicada: tudo escuta em 127.0.0.1 na VM.
+# - OBSERVABILITY_ENABLED=true no .env.production faz o deploy-oci.yml manter o
+#   overlay de observabilidade nos próximos deploys.
+# - As senhas do Grafana e do Portainer são geradas na própria VM e ficam só
+#   lá (.env.production e .portainer-admin, os dois com permissão 600). Aqui
+#   elas só passam mascaradas para o navegador headless que tira os prints.
+# - Pode rodar de novo: o que já está ligado continua como está.
+# =============================================================================
+
+name: Observabilidade e Portainer em produção
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Confirmar a alteração da stack de produção
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: qualeider-oci-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  observabilidade:
+    name: Ligar observabilidade e Portainer
+    if: ${{ inputs.confirm_production }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      OCI_HOST: ${{ secrets.OCI_HOST }}
+      OCI_USER: ${{ secrets.OCI_USER }}
+      OCI_SSH_PRIVATE_KEY: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+      OCI_SSH_KNOWN_HOSTS: ${{ secrets.OCI_SSH_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configurar SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          for variable in OCI_HOST OCI_USER OCI_SSH_PRIVATE_KEY OCI_SSH_KNOWN_HOSTS; do
+            if [[ -z "${!variable:-}" ]]; then
+              echo "Secret ${variable} não configurado." >&2
+              exit 1
+            fi
+          done
+          install -m 700 -d "${RUNNER_TEMP}/ssh"
+          printf '%s\n' "${OCI_SSH_PRIVATE_KEY}" > "${RUNNER_TEMP}/ssh/oci_key"
+          printf '%s\n' "${OCI_SSH_KNOWN_HOSTS}" > "${RUNNER_TEMP}/ssh/known_hosts"
+          chmod 600 "${RUNNER_TEMP}/ssh/oci_key" "${RUNNER_TEMP}/ssh/known_hosts"
+          {
+            echo "SSH_OPTS=-i ${RUNNER_TEMP}/ssh/oci_key -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${RUNNER_TEMP}/ssh/known_hosts"
+            echo "SSH_TARGET=${OCI_USER}@${OCI_HOST}"
+          } >> "$GITHUB_ENV"
+
+      - name: Sincronizar arquivos da stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf "${RUNNER_TEMP}/qualeider-ops.tgz" \
+            docker-compose.prod.yml docker-compose.oci.yml \
+            docker-compose.observability.yml docker-compose.management.yml observability
+          # shellcheck disable=SC2086
+          scp ${SSH_OPTS} "${RUNNER_TEMP}/qualeider-ops.tgz" "${SSH_TARGET}:/tmp/qualeider-ops.tgz"
+          # shellcheck disable=SC2086
+          ssh ${SSH_OPTS} "${SSH_TARGET}" \
+            'tar -xzf /tmp/qualeider-ops.tgz -C /opt/qualeider/app && rm /tmp/qualeider-ops.tgz'
+
+      - name: Ligar a observabilidade e o Portainer
+        shell: bash
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          ssh ${SSH_OPTS} "${SSH_TARGET}" 'flock -w 900 /tmp/oci-app-deploy.lock bash -se' <<'REMOTE'
+          set -euo pipefail
+          cd /opt/qualeider/app
+
+          upsert_env() {
+            if grep -q "^$1=" .env.production; then
+              sed -i "s|^$1=.*|$1=$2|" .env.production
+            else
+              printf '%s=%s\n' "$1" "$2" >> .env.production
+            fi
+          }
+
+          if ! grep -q '^GRAFANA_ADMIN_PASSWORD=.' .env.production; then
+            upsert_env GRAFANA_ADMIN_PASSWORD "$(openssl rand -hex 24)"
+            echo 'Senha do Grafana gerada e gravada em .env.production.'
+          fi
+
+          base=(docker compose -p qualeider --env-file .env.production
+                -f docker-compose.prod.yml -f docker-compose.oci.yml)
+          compose=("${base[@]}" -f docker-compose.observability.yml)
+          stack=(prometheus loki promtail tempo otel-collector cadvisor grafana)
+
+          "${compose[@]}" pull "${stack[@]}"
+          "${compose[@]}" up -d "${stack[@]}"
+
+          # O backend é recriado com o endpoint OTLP e a rede de observabilidade.
+          upsert_env OBSERVABILITY_ENABLED true
+          "${compose[@]}" up -d --no-deps backend
+
+          healthy=0
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --max-time 10 http://127.0.0.1:8081/api/health >/dev/null; then
+              healthy=1
+              break
+            fi
+            sleep 10
+          done
+          if [[ "${healthy}" -ne 1 ]]; then
+            echo 'Backend não respondeu com o OTel; voltando sem observabilidade.' >&2
+            upsert_env OBSERVABILITY_ENABLED false
+            "${base[@]}" up -d --no-deps --force-recreate backend
+            exit 1
+          fi
+
+          docker compose -p qualeider-management -f docker-compose.management.yml up -d
+
+          if [[ ! -s .portainer-admin ]]; then
+            (umask 077 && openssl rand -hex 24 > .portainer-admin)
+            echo 'Senha do Portainer gerada e gravada em .portainer-admin.'
+          fi
+          chmod 600 .portainer-admin
+
+          # O Portainer se desliga se o admin não for criado em 5 minutos; por
+          # isso o admin e o ambiente local são criados aqui, logo após o up.
+          # As senhas vão por stdin (curl -K - / --data @-), fora do "ps".
+          api=https://127.0.0.1:9443/api
+          portainer_check() {
+            curl --silent --insecure --output /dev/null --write-out '%{http_code}' \
+              "${api}/users/admin/check" || true
+          }
+          code=000
+          for attempt in 1 2; do
+            for i in $(seq 1 30); do
+              code=$(portainer_check)
+              [[ "${code}" == 204 || "${code}" == 404 ]] && break 2
+              sleep 2
+            done
+            docker restart qualeider-portainer >/dev/null
+          done
+          if [[ "${code}" == 404 ]]; then
+            printf '{"Username":"admin","Password":"%s"}' "$(cat .portainer-admin)" \
+              | curl --silent --insecure --fail --output /dev/null \
+                  -H 'Content-Type: application/json' --data @- "${api}/users/admin/init"
+            echo 'Admin do Portainer criado.'
+          elif [[ "${code}" != 204 ]]; then
+            echo "Portainer não respondeu (HTTP ${code})." >&2
+            exit 1
+          fi
+          jwt=$(printf '{"Username":"admin","Password":"%s"}' "$(cat .portainer-admin)" \
+            | curl --silent --insecure --fail -H 'Content-Type: application/json' \
+                --data @- "${api}/auth" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["jwt"])')
+          endpoints=$(printf 'header = "Authorization: Bearer %s"\n' "${jwt}" \
+            | curl --silent --insecure --fail -K - "${api}/endpoints" \
+            | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
+          if [[ "${endpoints}" == 0 ]]; then
+            printf 'header = "Authorization: Bearer %s"\n' "${jwt}" \
+              | curl --silent --insecure --fail --output /dev/null -K - \
+                  -F Name=local -F EndpointCreationType=1 "${api}/endpoints"
+            echo 'Ambiente Docker local adicionado ao Portainer.'
+          fi
+
+          docker image prune -f >/dev/null
+          docker ps --format '{{.Names}}\t{{.Status}}' | sort
+          REMOTE
+
+      - name: Conferir métricas, logs e traces
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Tráfego para o painel ter dados.
+          for i in $(seq 1 30); do
+            curl --silent --output /dev/null https://alexandrejota.me/login
+            curl --silent --output /dev/null https://alexandrejota.me/api/auth/me
+          done
+          sleep 40
+          # shellcheck disable=SC2086
+          ssh ${SSH_OPTS} "${SSH_TARGET}" 'bash -se' <<'REMOTE' | tee -a "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          echo '### Sinais da observabilidade'
+          echo
+          echo '**Targets do Prometheus**'
+          echo
+          curl --silent http://127.0.0.1:9090/api/v1/targets \
+            | python3 -c 'import json,sys; [print(f"- {t[\"labels\"][\"job\"]}: {t[\"health\"]}") for t in json.load(sys.stdin)["data"]["activeTargets"]]'
+          echo
+          password=$(grep '^GRAFANA_ADMIN_PASSWORD=' /opt/qualeider/app/.env.production | cut -d= -f2-)
+          echo '**Datasources do Grafana** (health check do próprio Grafana)'
+          echo
+          for uid in Prometheus Loki Tempo; do
+            status=$(printf 'user = "admin:%s"\n' "${password}" \
+              | curl --silent -K - "http://127.0.0.1:3002/api/datasources/uid/${uid}/health" \
+              | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("status"), "-", d.get("message"))')
+            printf -- '- %s: %s\n' "${uid}" "${status}"
+          done
+          REMOTE
+
+      - name: Abrir túnel SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2086
+          ssh ${SSH_OPTS} -o ExitOnForwardFailure=yes -f -N \
+            -L 3002:127.0.0.1:3002 -L 9090:127.0.0.1:9090 -L 9443:127.0.0.1:9443 \
+            "${SSH_TARGET}"
+          # shellcheck disable=SC2086
+          grafana=$(ssh ${SSH_OPTS} "${SSH_TARGET}" \
+            "grep '^GRAFANA_ADMIN_PASSWORD=' /opt/qualeider/app/.env.production | cut -d= -f2-")
+          # shellcheck disable=SC2086
+          portainer=$(ssh ${SSH_OPTS} "${SSH_TARGET}" 'cat /opt/qualeider/app/.portainer-admin')
+          echo "::add-mask::${grafana}"
+          echo "::add-mask::${portainer}"
+          {
+            echo "GRAFANA_PASSWORD=${grafana}"
+            echo "PORTAINER_PASSWORD=${portainer}"
+          } >> "$GITHUB_ENV"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Tirar os prints
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/pw" evidencias-observabilidade
+          cd "${RUNNER_TEMP}/pw"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.66.0 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+          NODE_PATH="${RUNNER_TEMP}/pw/node_modules" \
+            node "${GITHUB_WORKSPACE}/.github/scripts/capture-ops-evidence.cjs" \
+            "${GITHUB_WORKSPACE}/evidencias-observabilidade"
+
+      - name: Publicar os prints
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidencias-observabilidade
+          path: evidencias-observabilidade
+          if-no-files-found: warn
+          retention-days: 30
