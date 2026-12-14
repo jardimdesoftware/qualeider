@@ -70,7 +70,9 @@ Detalhes de responsabilidades na [Wiki](https://github.com/jardimdesoftware/qual
 
 ## 🎨 Protótipos
 
-> Ainda não há um link de protótipo (Figma ou similar) publicado — pendente.
+Protótipo de alta fidelidade das telas, em desktop e mobile, com o fluxo de navegação e a ligação de cada tela com as user stories: [docs/prototipo](docs/prototipo/README.md).
+
+![Painel do QuaLact](docs/prototipo/03-painel.png)
 
 ## 🗂️ Gestão do projeto
 
