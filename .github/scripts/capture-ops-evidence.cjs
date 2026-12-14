@@ -5,10 +5,10 @@
  *
  *   node capture-ops-evidence.cjs <pasta-de-saída>
  *
- * Espera um túnel SSH aberto para a VM com as portas administrativas, que lá
- * escutam só em 127.0.0.1: Grafana (3002), Prometheus (9090) e Portainer (9443).
- * As senhas chegam por GRAFANA_PASSWORD e PORTAINER_PASSWORD, já mascaradas no
- * log do Actions.
+ * Roda na própria VM, num container do Playwright na rede do host, porque as
+ * portas administrativas só escutam em 127.0.0.1: Grafana (3002), Prometheus
+ * (9090) e Portainer (9443). As senhas chegam por GRAFANA_PASSWORD e
+ * PORTAINER_PASSWORD, num env-file que só existe durante a execução.
  */
 const { chromium } = require("playwright");
 const { join } = require("node:path");
