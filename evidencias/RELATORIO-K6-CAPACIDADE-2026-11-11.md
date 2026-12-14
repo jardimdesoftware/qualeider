@@ -55,8 +55,10 @@ relevante do tempo de resposta nas páginas públicas testadas.
   6,9 s com 200), sem erros: o sistema fica lento, mas não cai.
 - A VM é compartilhada com outro sistema (EduTrace), o que reduz a CPU
   disponível nos picos.
-- O nginx não comprime as respostas nem guarda em cache os arquivos estáticos
-  de `/_next/static`, então todo arquivo passa pelo Node.js.
+- O nginx do stack não guarda em cache os arquivos estáticos de
+  `/_next/static`, então todo arquivo passa pelo Node.js. A compressão já
+  existia: o próprio Next.js entrega HTML e JS com gzip; faltava só nas
+  respostas JSON da API. *(Correção em 14/12/2026.)*
 
 ## Sugestões de correção
 
@@ -79,3 +81,6 @@ Depois de aplicar as sugestões 1 e 2, rodar de novo o workflow
 **k6 capacity production** com os mesmos patamares (50, 100, 150 e 200 VUs) e
 comparar o p95 de cada patamar com esta tabela. A meta é manter 100 VUs abaixo
 de 750 ms. O resultado vai num novo relatório datado nesta pasta.
+
+> **Atualização em 14/12/2026:** as sugestões 1 e 2 entraram com o #478. A nova
+> execução está em [RELATORIO-K6-2026-12-14.md](RELATORIO-K6-2026-12-14.md).
