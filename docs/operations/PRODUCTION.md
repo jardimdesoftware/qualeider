@@ -71,6 +71,18 @@ alternativa, um administrador pode executar na VM:
 sudo bash /opt/qualeider/app/nginx/configure-shared-host.sh email@example.com
 ```
 
+## Ligar observabilidade e Portainer pelo GitHub Actions
+
+O workflow **Observabilidade e Portainer em produção** (`ops-observabilidade.yml`) faz o processo abaixo sem acesso manual à VM:
+
+1. sincroniza os arquivos da stack e de `observability/`;
+2. gera `GRAFANA_ADMIN_PASSWORD` no `.env.production` se ainda não existir, sobe Prometheus, Loki, Promtail, Tempo, OpenTelemetry Collector, cAdvisor e Grafana e recria o backend com o OTel (volta sem observabilidade se o health check falhar);
+3. grava `OBSERVABILITY_ENABLED=true`, para o `deploy-oci.yml` manter o overlay nos próximos deploys;
+4. sobe o Portainer (projeto `qualeider-management`), cria o admin com a senha aleatória de `/opt/qualeider/app/.portainer-admin` (permissão 600) e adiciona o ambiente Docker local;
+5. confere os targets do Prometheus e os datasources do Grafana, abre um túnel SSH e publica os prints no artifact `evidencias-observabilidade`.
+
+As senhas ficam só na VM. Para entrar no Grafana ou no Portainer, leia-as por SSH e use o túnel descrito abaixo.
+
 ## Plataforma de gerenciamento
 
 Suba uma única instância de Portainer por VM:

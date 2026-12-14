@@ -66,7 +66,8 @@ jobs:
           set -euo pipefail
 
           tar -czf "${RUNNER_TEMP}/qualeider-deploy-config.tgz" \
-            docker-compose.prod.yml docker-compose.oci.yml nginx
+            docker-compose.prod.yml docker-compose.oci.yml nginx \
+            docker-compose.observability.yml observability
 
           scp \
             -i "${RUNNER_TEMP}/ssh/oci_key" \
@@ -114,6 +115,10 @@ jobs:
             -f docker-compose.prod.yml
             -f docker-compose.oci.yml
           )
+          # Observabilidade ligada pelo workflow ops-observabilidade.yml.
+          if grep -q '^OBSERVABILITY_ENABLED=true$' .env.production; then
+            compose+=(-f docker-compose.observability.yml)
+          fi
 
           restore() {
             echo 'Nova configuração do nginx falhou; restaurando a anterior.' >&2
@@ -181,6 +186,10 @@ jobs:
             -f docker-compose.prod.yml
             -f docker-compose.oci.yml
           )
+          # Observabilidade ligada pelo workflow ops-observabilidade.yml.
+          if grep -q '^OBSERVABILITY_ENABLED=true$' .env.production; then
+            compose+=(-f docker-compose.observability.yml)
+          fi
 
           "${compose[@]}" pull
           "${compose[@]}" up -d --remove-orphans
@@ -231,6 +240,10 @@ jobs:
             -f docker-compose.prod.yml
             -f docker-compose.oci.yml
           )
+          # Observabilidade ligada pelo workflow ops-observabilidade.yml.
+          if grep -q '^OBSERVABILITY_ENABLED=true$' .env.production; then
+            compose+=(-f docker-compose.observability.yml)
+          fi
           image='ghcr.io/jardimdesoftware/qualeider-backend:latest'
           container='qualeider-backend'
           service='backend'
@@ -294,6 +307,10 @@ jobs:
             -f docker-compose.prod.yml
             -f docker-compose.oci.yml
           )
+          # Observabilidade ligada pelo workflow ops-observabilidade.yml.
+          if grep -q '^OBSERVABILITY_ENABLED=true$' .env.production; then
+            compose+=(-f docker-compose.observability.yml)
+          fi
           image='ghcr.io/jardimdesoftware/qualeider-frontend:latest'
           container='qualeider-frontend'
           service='frontend'
