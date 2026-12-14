@@ -6,6 +6,8 @@ Uma VM Linux pública executa Docker Engine. O Nginx do host termina TLS para `a
 
 ## Preparação da VM
 
+A infraestrutura abaixo também está descrita como código em [`infra/terraform`](../../infra/terraform/README.md) (VCN, security list, VM A1.Flex, IP reservado e cloud-init), com o passo a passo para criar do zero ou importar a VM atual.
+
 1. Crie uma VM Ubuntu LTS com IP reservado, volume persistente e regra de entrada apenas para `22/tcp` (IP administrativo), `80/tcp` e `443/tcp`.
 2. Aponte o registro DNS A/AAAA do domínio para a VM.
 3. Instale Docker Engine/Compose e Nginx; crie `/opt/qualeider/app` com proprietário dedicado.
