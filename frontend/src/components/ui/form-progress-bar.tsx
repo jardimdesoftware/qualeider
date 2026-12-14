@@ -28,7 +28,6 @@ export default function FormProgressBar({
           {steps.map((step, index) => {
             const isCompleted = index < currentStep;
             const isCurrent = index === currentStep;
-            const isUpcoming = index > currentStep;
 
             return (
               <div key={step.id} className="flex items-center flex-1">

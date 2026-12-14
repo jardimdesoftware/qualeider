@@ -483,7 +483,7 @@ export default function ManageAnimals() {
             </Button>
           </div>
 
-          {!isLoading && animals.length === 0 && (
+          {animals.length === 0 && (
             <EmptyState
               icon={<Cat size={40} className="text-slate-400" />}
               title="Nenhum animal cadastrado"
@@ -491,13 +491,13 @@ export default function ManageAnimals() {
             />
           )}
 
-          {!isLoading && animals.length > 0 && filtered.length === 0 && (
+          {animals.length > 0 && filtered.length === 0 && (
             <div className="text-center py-16 text-slate-400 text-sm">
               Nenhum resultado para <strong>"{search}"</strong>.
             </div>
           )}
 
-          {!isLoading && filtered.length > 0 && (
+          {filtered.length > 0 && (
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col min-h-0 flex-1">
               <div className="overflow-auto min-h-0 flex-1">
                 <table className="w-full text-sm">

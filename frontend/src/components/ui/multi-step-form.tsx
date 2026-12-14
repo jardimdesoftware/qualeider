@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import FormProgressBar, { FormStep } from "./form-progress-bar";
 import Button from "./button";
@@ -55,7 +55,7 @@ export default function MultiStepForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (isLastStep) {
       onSubmit();
     } else {
@@ -77,9 +77,7 @@ export default function MultiStepForm({
       {/* Form Content */}
       <form method="post" onSubmit={handleSubmit} className="space-y-6">
         {/* Current Step Content */}
-        <div className="min-h-[300px]">
-          {children}
-        </div>
+        <div className="min-h-[300px]">{children}</div>
 
         {/* Navigation Buttons */}
         <div className="flex flex-row items-center gap-3 pt-4 border-t border-gray-200">
