@@ -73,8 +73,10 @@ async function portainer(context) {
   await page.waitForTimeout(2_000);
   await shot(page, "04-portainer-ambientes.png");
 
-  // O ambiente local é o primeiro criado pelo workflow (id 1).
-  await page.goto(`${PORTAINER}/#!/1/docker/containers`);
+  // Entra no ambiente local pelo botão do card e abre a lista de containers.
+  await page.getByRole("button", { name: /Live connect/ }).first().click();
+  await page.waitForURL(/docker\/dashboard/, { timeout: 60_000 });
+  await page.getByRole("link", { name: "Containers" }).first().click();
   await page.getByText("qualeider-backend").first().waitFor({ timeout: 60_000 });
   await page.waitForTimeout(3_000);
   await shot(page, "05-portainer-containers.png");
