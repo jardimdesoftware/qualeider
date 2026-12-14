@@ -11,6 +11,7 @@
 ![Backend CI/CD](https://github.com/jardimdesoftware/qualeider/actions/workflows/backend-ci.yml/badge.svg)
 ![Frontend CI/CD](https://github.com/jardimdesoftware/qualeider/actions/workflows/frontend-ci.yml/badge.svg)
 ![CodeQL](https://github.com/jardimdesoftware/qualeider/actions/workflows/codeql.yml/badge.svg)
+[![Code Quality](https://img.shields.io/badge/code%20quality-Excellent%20%C2%B7%200%20findings-brightgreen)](evidencias/code-quality-2026-12-14.jpg)
 ![OWASP ZAP](https://github.com/jardimdesoftware/qualeider/actions/workflows/owasp-zap.yml/badge.svg)
 ![Vulnerabilidades](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/vulnerabilidades.svg)
 ![Cobertura backend](https://raw.githubusercontent.com/jardimdesoftware/qualeider/badges/cobertura-backend.svg)
@@ -86,6 +87,8 @@ A documentação de arquitetura, modelagem de dados, plano de testes e outros do
 ## 🔒 Segurança
 
 Política de segurança, triagem de alertas e escopo de disclosure em [SECURITY.md](SECURITY.md).
+
+Qualidade de código: o [GitHub Code Quality](https://github.com/jardimdesoftware/qualeider/security/quality) classifica o projeto como **Excellent** em manutenibilidade e em confiabilidade, com 0 findings abertos ([evidência de 14/12/2026](evidencias/code-quality-2026-12-14.jpg)).
 
 ## 🤝 Contribuição
 
