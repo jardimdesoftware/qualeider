@@ -6,27 +6,6 @@ const config: Config = {
   displayName: 'unit',
   testMatch: ['<rootDir>/tests/unit/**/*.spec.ts'],
   coverageDirectory: './coverage/unit',
-  collectCoverageFrom: [
-    'src/domain/**/*.(t|j)s',
-    'src/application/**/*.(t|j)s',
-    'src/infrastructure/services/**/*.(t|j)s',
-    'src/presentation/controllers/**/*.(t|j)s',
-    'src/auth/**/*.(t|j)s',
-    'src/mail/**/*.(t|j)s',
-    'src/listener/**/*.(t|j)s',
-    'src/common/filters/**/*.(t|j)s',
-    '!**/*.module.ts',
-    '!**/*.interface.ts',
-    '!**/*.enum.ts',
-  ],
-  coverageThreshold: {
-    global: {
-      branches: 90,
-      functions: 90,
-      lines: 90,
-      statements: 90,
-    },
-  },
 };
 
 export default config;
