@@ -208,12 +208,18 @@ jobs:
           password=$(grep '^GRAFANA_ADMIN_PASSWORD=' /opt/qualeider/app/.env.production | cut -d= -f2-)
           echo '**Datasources do Grafana** (health check do próprio Grafana)'
           echo
-          for uid in Prometheus Loki Tempo; do
+          for uid in Prometheus Loki; do
             status=$(printf 'user = "admin:%s"\n' "${password}" \
               | curl --silent -K - "http://127.0.0.1:3002/api/datasources/uid/${uid}/health" \
               | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("status"), "-", d.get("message"))')
             printf -- '- %s: %s\n' "${uid}" "${status}"
           done
+          # O health check do datasource Tempo não é implementado nesta versão do
+          # Grafana; a prova é buscar traces do backend no próprio Tempo.
+          traces=$(docker exec qualeider-grafana wget -qO- \
+            "http://tempo:3200/api/search?tags=service.name%3Dqualeider-backend&limit=20" \
+            | python3 -c 'import json,sys; print(len(json.load(sys.stdin).get("traces", [])))')
+          printf -- '- Tempo: %s traces recentes do serviço qualeider-backend\n' "${traces}"
           REMOTE
 
       - name: Abrir túnel SSH
@@ -221,9 +227,28 @@ jobs:
         run: |
           set -euo pipefail
           # shellcheck disable=SC2086
-          ssh ${SSH_OPTS} -o ExitOnForwardFailure=yes -f -N \
-            -L 3002:127.0.0.1:3002 -L 9090:127.0.0.1:9090 -L 9443:127.0.0.1:9443 \
+          ssh ${SSH_OPTS} -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 \
+            -E "${RUNNER_TEMP}/tunnel.log" -f -N \
+            -L 127.0.0.1:3002:127.0.0.1:3002 \
+            -L 127.0.0.1:9090:127.0.0.1:9090 \
+            -L 127.0.0.1:9443:127.0.0.1:9443 \
             "${SSH_TARGET}"
+          for url in http://127.0.0.1:3002/api/health http://127.0.0.1:9090/-/ready https://127.0.0.1:9443/; do
+            ok=0
+            for i in $(seq 1 30); do
+              if curl --silent --insecure --fail --output /dev/null --max-time 5 "${url}"; then
+                ok=1
+                break
+              fi
+              sleep 2
+            done
+            if [[ "${ok}" -ne 1 ]]; then
+              echo "Túnel sem resposta em ${url}" >&2
+              cat "${RUNNER_TEMP}/tunnel.log" >&2 || true
+              exit 1
+            fi
+            echo "Túnel ok: ${url}"
+          done
           # shellcheck disable=SC2086
           grafana=$(ssh ${SSH_OPTS} "${SSH_TARGET}" \
             "grep '^GRAFANA_ADMIN_PASSWORD=' /opt/qualeider/app/.env.production | cut -d= -f2-")
