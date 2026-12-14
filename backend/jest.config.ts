@@ -6,12 +6,21 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
+  // Mesmo escopo e mesmo gate do CI (jest.unit.config.ts herda daqui): só o
+  // código que os testes unitários exercitam. Repositórios, configuração e
+  // bootstrap são cobertos pelos testes de integração e e2e.
   collectCoverageFrom: [
-    'src/**/*.(t|j)s',
-    '!src/**/*.module.ts',
-    '!src/main.ts',
-    '!src/**/*.interface.ts',
-    '!src/**/*.enum.ts',
+    'src/domain/**/*.(t|j)s',
+    'src/application/**/*.(t|j)s',
+    'src/infrastructure/services/**/*.(t|j)s',
+    'src/presentation/controllers/**/*.(t|j)s',
+    'src/auth/**/*.(t|j)s',
+    'src/mail/**/*.(t|j)s',
+    'src/listener/**/*.(t|j)s',
+    'src/common/filters/**/*.(t|j)s',
+    '!**/*.module.ts',
+    '!**/*.interface.ts',
+    '!**/*.enum.ts',
   ],
   coverageDirectory: './coverage',
   testEnvironment: 'node',
@@ -31,23 +40,10 @@ const config: Config = {
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   coverageThreshold: {
     global: {
-      branches: 80,
-      functions: 80,
-      lines: 80,
-      statements: 80,
-    },
-    // Threshold mais alto para camadas críticas
-    './src/application/services/**/*.ts': {
       branches: 90,
       functions: 90,
       lines: 90,
       statements: 90,
-    },
-    './src/domain/**/*.ts': {
-      branches: 95,
-      functions: 95,
-      lines: 95,
-      statements: 95,
     },
   },
 };
