@@ -233,7 +233,7 @@ jobs:
           mkdir -p evidencias-observabilidade
           # shellcheck disable=SC2086
           ssh ${SSH_OPTS} "${SSH_TARGET}" \
-            'install -m 700 -d /tmp/qualact-prints && cat > /tmp/qualact-prints/capture.cjs' \
+            'sudo rm -rf /tmp/qualact-prints && install -m 700 -d /tmp/qualact-prints && cat > /tmp/qualact-prints/capture.cjs' \
             < .github/scripts/capture-ops-evidence.cjs
           status=0
           # shellcheck disable=SC2086
@@ -248,7 +248,9 @@ jobs:
             printf 'PORTAINER_PASSWORD=%s\n' "$(cat /opt/qualeider/app/.portainer-admin)"
           } > "${d}/env"
           status=0
+          # Roda com o usuário do SSH para que tudo em ${d} possa ser apagado no fim.
           docker run --rm --network host --ipc host --env-file "${d}/env" \
+            --user "$(id -u):$(id -g)" -e HOME=/work \
             -v "${d}:/work" -w /work mcr.microsoft.com/playwright:v1.66.0-noble \
             bash -c 'npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.66.0 >/dev/null && node capture.cjs /work/out' \
             || status=$?
