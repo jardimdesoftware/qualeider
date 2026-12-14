@@ -68,23 +68,14 @@ async function portainer(context) {
   await page.waitForTimeout(2_000);
   await shot(page, "04-portainer-ambientes.png");
 
-  // Versões novas do Portainer autenticam por cookie; as antigas, por JWT no
-  // localStorage. Tenta os dois para descobrir o id do ambiente local.
-  const endpoints = await page.evaluate(async () => {
-    let response = await fetch("/api/endpoints", { credentials: "include" });
-    if (!response.ok) {
-      const raw = window.localStorage.getItem("portainer.JWT");
-      if (!raw) return [];
-      response = await fetch("/api/endpoints", { headers: { Authorization: `Bearer ${JSON.parse(raw)}` } });
-    }
-    return response.ok ? response.json() : [];
-  });
-  if (endpoints.length > 0) {
-    await page.goto(`${PORTAINER}/#!/${endpoints[0].Id}/docker/containers`);
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(4_000);
-    await shot(page, "05-portainer-containers.png");
-  }
+  // Abre o ambiente "local" e a lista de containers pela própria interface,
+  // clicando, em vez de montar a URL com o id do ambiente.
+  await page.getByText("local", { exact: true }).first().click();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Containers" }).first().click();
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(4_000);
+  await shot(page, "05-portainer-containers.png");
   await page.close();
 }
 
@@ -101,7 +92,7 @@ async function portainer(context) {
       await step(context);
     } catch (error) {
       failures += 1;
-      console.error(`${step.name} falhou:`, error.message);
+      console.error("%s falhou: %s", step.name, error.message);
     }
   }
   await browser.close();

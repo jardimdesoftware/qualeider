@@ -110,7 +110,9 @@ jobs:
           stack=(prometheus loki promtail tempo otel-collector cadvisor grafana)
 
           "${compose[@]}" pull "${stack[@]}"
-          "${compose[@]}" up -d "${stack[@]}"
+          # --force-recreate: os arquivos de configuração são montados um a um, e
+          # o container só enxerga a versão nova se for recriado.
+          "${compose[@]}" up -d --force-recreate "${stack[@]}"
 
           # O backend é recriado com o endpoint OTLP e a rede de observabilidade.
           upsert_env OBSERVABILITY_ENABLED true
@@ -201,7 +203,7 @@ jobs:
           echo '**Targets do Prometheus**'
           echo
           curl --silent http://127.0.0.1:9090/api/v1/targets \
-            | python3 -c 'import json,sys; [print(f"- {t[\"labels\"][\"job\"]}: {t[\"health\"]}") for t in json.load(sys.stdin)["data"]["activeTargets"]]'
+            | python3 -c 'import json,sys; [print("- %s: %s" % (t["labels"]["job"], t["health"])) for t in json.load(sys.stdin)["data"]["activeTargets"]]'
           echo
           password=$(grep '^GRAFANA_ADMIN_PASSWORD=' /opt/qualeider/app/.env.production | cut -d= -f2-)
           echo '**Datasources do Grafana** (health check do próprio Grafana)'
