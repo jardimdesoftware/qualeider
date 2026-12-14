@@ -222,62 +222,45 @@ jobs:
           printf -- '- Tempo: %s traces recentes do serviço qualeider-backend\n' "${traces}"
           REMOTE
 
-      - name: Abrir túnel SSH
+      # A chave de deploy não permite port forwarding ("administratively
+      # prohibited"), e isso fica como está. Os prints são tirados na própria VM,
+      # num container do Playwright na rede do host, e só os PNGs voltam pelo SSH.
+      # As senhas são lidas e usadas na VM; não passam pelo runner.
+      - name: Tirar os prints na VM
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p evidencias-observabilidade
           # shellcheck disable=SC2086
-          ssh ${SSH_OPTS} -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 \
-            -E "${RUNNER_TEMP}/tunnel.log" -f -N \
-            -L 127.0.0.1:3002:127.0.0.1:3002 \
-            -L 127.0.0.1:9090:127.0.0.1:9090 \
-            -L 127.0.0.1:9443:127.0.0.1:9443 \
-            "${SSH_TARGET}"
-          for url in http://127.0.0.1:3002/api/health http://127.0.0.1:9090/-/ready https://127.0.0.1:9443/; do
-            ok=0
-            for i in $(seq 1 30); do
-              if curl --silent --insecure --fail --output /dev/null --max-time 5 "${url}"; then
-                ok=1
-                break
-              fi
-              sleep 2
-            done
-            if [[ "${ok}" -ne 1 ]]; then
-              echo "Túnel sem resposta em ${url}" >&2
-              cat "${RUNNER_TEMP}/tunnel.log" >&2 || true
-              exit 1
-            fi
-            echo "Túnel ok: ${url}"
-          done
+          ssh ${SSH_OPTS} "${SSH_TARGET}" \
+            'install -m 700 -d /tmp/qualact-prints && cat > /tmp/qualact-prints/capture.cjs' \
+            < .github/scripts/capture-ops-evidence.cjs
+          status=0
           # shellcheck disable=SC2086
-          grafana=$(ssh ${SSH_OPTS} "${SSH_TARGET}" \
-            "grep '^GRAFANA_ADMIN_PASSWORD=' /opt/qualeider/app/.env.production | cut -d= -f2-")
-          # shellcheck disable=SC2086
-          portainer=$(ssh ${SSH_OPTS} "${SSH_TARGET}" 'cat /opt/qualeider/app/.portainer-admin')
-          echo "::add-mask::${grafana}"
-          echo "::add-mask::${portainer}"
+          ssh ${SSH_OPTS} "${SSH_TARGET}" bash -s <<'REMOTE' || status=$?
+          set -euo pipefail
+          d=/tmp/qualact-prints
+          rm -rf "${d}/out"
+          install -m 777 -d "${d}/out"
+          umask 077
           {
-            echo "GRAFANA_PASSWORD=${grafana}"
-            echo "PORTAINER_PASSWORD=${portainer}"
-          } >> "$GITHUB_ENV"
-
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-
-      - name: Tirar os prints
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "${RUNNER_TEMP}/pw" evidencias-observabilidade
-          cd "${RUNNER_TEMP}/pw"
-          npm init -y >/dev/null
-          npm install --no-audit --no-fund playwright@1.66.0 >/dev/null
-          npx playwright install --with-deps chromium >/dev/null
-          NODE_PATH="${RUNNER_TEMP}/pw/node_modules" \
-            node "${GITHUB_WORKSPACE}/.github/scripts/capture-ops-evidence.cjs" \
-            "${GITHUB_WORKSPACE}/evidencias-observabilidade"
+            printf 'GRAFANA_PASSWORD=%s\n' "$(grep '^GRAFANA_ADMIN_PASSWORD=' /opt/qualeider/app/.env.production | cut -d= -f2-)"
+            printf 'PORTAINER_PASSWORD=%s\n' "$(cat /opt/qualeider/app/.portainer-admin)"
+          } > "${d}/env"
+          status=0
+          docker run --rm --network host --ipc host --env-file "${d}/env" \
+            -v "${d}:/work" -w /work mcr.microsoft.com/playwright:v1.66.0-noble \
+            bash -c 'npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.66.0 >/dev/null && node capture.cjs /work/out' \
+            || status=$?
+          rm -f "${d}/env"
+          docker image rm mcr.microsoft.com/playwright:v1.66.0-noble >/dev/null 2>&1 || true
+          exit "${status}"
+          REMOTE
+          # shellcheck disable=SC2086
+          ssh ${SSH_OPTS} "${SSH_TARGET}" 'tar -C /tmp/qualact-prints/out -cf - . && rm -rf /tmp/qualact-prints' \
+            | tar -C evidencias-observabilidade -xf -
+          ls -l evidencias-observabilidade
+          exit "${status}"
 
       - name: Publicar os prints
         if: always()
