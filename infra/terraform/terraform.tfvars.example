@@ -1,0 +1,7 @@
+# Copie para terraform.tfvars (ignorado pelo git) e preencha.
+region              = "us-ashburn-1"
+compartment_ocid    = "ocid1.compartment.oc1..exemplo"
+availability_domain = "Uocm:US-ASHBURN-AD-1"
+image_ocid          = "ocid1.image.oc1.iad.exemplo"
+ssh_public_key      = "ssh-ed25519 AAAA... deploy@qualact"
+admin_cidr          = "203.0.113.10/32"

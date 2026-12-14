@@ -1,0 +1,39 @@
+# Valida o módulo Terraform da VM de produção (infra/terraform): formatação e
+# sintaxe/tipos. Não faz plan nem apply, então não precisa de credencial da OCI.
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - "infra/terraform/**"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/terraform/**"
+      - ".github/workflows/terraform.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: fmt e validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TERRAFORM: >-
+        docker run --rm -v ${{ github.workspace }}/infra/terraform:/tf -w /tf
+        hashicorp/terraform:1.9@sha256:18f9986038bbaf02cf49db9c09261c778161c51dcc7fb7e355ae8938459428cd
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: terraform fmt
+        run: $TERRAFORM fmt -check -diff -recursive
+
+      - name: terraform init
+        run: $TERRAFORM init -backend=false -input=false
+
+      - name: terraform validate
+        run: $TERRAFORM validate
