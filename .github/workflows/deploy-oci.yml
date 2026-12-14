@@ -84,7 +84,61 @@ jobs:
             -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="${RUNNER_TEMP}/ssh/known_hosts" \
             "${OCI_USER}@${OCI_HOST}" \
-            'install -d /opt/qualeider/app && tar -xzf /tmp/qualeider-deploy-config.tgz -C /opt/qualeider/app && rm /tmp/qualeider-deploy-config.tgz'
+            'flock -w 900 /tmp/oci-app-deploy.lock bash -se' <<'REMOTE'
+          set -euo pipefail
+
+          install -d /opt/qualeider/app
+          cd /opt/qualeider/app
+
+          # O nginx monta nginx/nginx.conf como arquivo; trocar o arquivo não muda
+          # o container que já está rodando. Se a configuração mudou, valida a
+          # nova num container descartável e recria o nginx; se falhar, volta a
+          # anterior.
+          backup=/tmp/qualeider-nginx.conf.bak
+          rm -f "${backup}"
+          [[ -f nginx/nginx.conf ]] && cp nginx/nginx.conf "${backup}"
+
+          tar -xzf /tmp/qualeider-deploy-config.tgz -C /opt/qualeider/app
+          rm /tmp/qualeider-deploy-config.tgz
+
+          if [[ ! -f "${backup}" ]] || cmp -s "${backup}" nginx/nginx.conf \
+            || ! docker inspect qualeider-nginx >/dev/null 2>&1; then
+            echo 'nginx.conf sem mudança; nginx mantido.'
+            exit 0
+          fi
+
+          compose=(
+            docker compose
+            -p qualeider
+            --env-file .env.production
+            -f docker-compose.prod.yml
+            -f docker-compose.oci.yml
+          )
+
+          restore() {
+            echo 'Nova configuração do nginx falhou; restaurando a anterior.' >&2
+            cp "${backup}" nginx/nginx.conf
+            "${compose[@]}" up -d --no-deps --force-recreate nginx
+            exit 1
+          }
+
+          network=$(docker inspect --format '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' qualeider-nginx | awk '{print $1}')
+          docker run --rm --network "${network}" \
+            -v "${PWD}/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            nginx:alpine nginx -t || restore
+
+          "${compose[@]}" up -d --no-deps --force-recreate nginx
+
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --max-time 10 \
+              http://127.0.0.1:8081/ >/dev/null; then
+              echo 'nginx recriado com a nova configuração.'
+              exit 0
+            fi
+            sleep 5
+          done
+          restore
+          REMOTE
 
       - name: Deploy complete stack
         if: github.event_name == 'workflow_dispatch' && inputs.component == 'all'

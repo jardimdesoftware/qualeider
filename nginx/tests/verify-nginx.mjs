@@ -7,7 +7,8 @@
  * Requer Docker. Sobe um nginx com a configuração do repositório na frente de um
  * upstream "eco" e confere: versão oculta, X-Powered-By escondido, IP real do
  * cliente repassado (e não forjável pela esquerda do X-Forwarded-For) e os
- * limites de requisição das zonas "auth" e "api", por IP.
+ * limites de requisição das zonas "auth" e "api", por IP, o cache de
+ * /_next/static e a compressão gzip.
  */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -96,6 +97,28 @@ try {
   console.log("\nFrontend");
   const pages = await flood("/", "192.0.2.30", 100);
   check(pages.limited === 0, "páginas (/) não sofrem rate limit do nginx", JSON.stringify(pages));
+
+  console.log("\nCache de /_next/static");
+  const asset = "/_next/static/chunks/app-teste.js";
+  const first = await (await hit(asset, "192.0.2.40")).text();
+  const second = await hit(asset, "192.0.2.41");
+  const secondBody = await second.text();
+  check(first.startsWith("/* upstream-hits:1 */"), "a primeira requisição chega ao frontend", first.slice(0, 30));
+  check(secondBody.startsWith("/* upstream-hits:1 */"), "a segunda sai do cache do nginx, sem chegar ao frontend", secondBody.slice(0, 30));
+  check(second.headers.get("x-frame-options") === "SAMEORIGIN", "o estático mantém os headers de segurança");
+  check(!second.headers.get("x-powered-by"), "o estático não vaza X-Powered-By", second.headers.get("x-powered-by") ?? "");
+
+  console.log("\nCompressão");
+  const gz = { headers: { "Accept-Encoding": "gzip" } };
+  const json = await hit("/api/lista", "192.0.2.50", gz);
+  check(json.headers.get("content-encoding") === "gzip", "JSON grande da API sai com gzip", json.headers.get("content-encoding") ?? "sem");
+  check((json.headers.get("vary") ?? "").includes("Accept-Encoding"), "com Vary: Accept-Encoding", json.headers.get("vary") ?? "");
+  const js = await hit("/_next/static/chunks/outro.js", "192.0.2.51", gz);
+  check(js.headers.get("content-encoding") === "gzip", "JS estático sai com gzip", js.headers.get("content-encoding") ?? "sem");
+  const small = await hit("/api/x", "192.0.2.52", gz);
+  check(!small.headers.get("content-encoding"), "resposta pequena não é comprimida", small.headers.get("content-encoding") ?? "");
+  const plain = await hit("/api/lista", "192.0.2.53", { headers: { "Accept-Encoding": "identity" } });
+  check(!plain.headers.get("content-encoding"), "cliente sem gzip recebe sem compressão", plain.headers.get("content-encoding") ?? "");
 } catch (error) {
   failures += 1;
   console.error(error);
