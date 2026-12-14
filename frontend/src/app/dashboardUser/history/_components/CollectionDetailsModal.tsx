@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { X, Milk } from "lucide-react";
 import { DailyCollection } from "@/interfaces/daily-collection";
-import { formatDateBR } from "@/utils/date";
 import { ICON_SIZES } from "@/constants/ui";
 
 interface CollectionDetailsModalProps {

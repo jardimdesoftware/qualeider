@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout";
 import { EmptyState, ErrorModal } from "@/components/ui";
@@ -55,7 +54,6 @@ function greetingForHour(hour: number): string {
 }
 
 export default function DashboardUser() {
-  const router = useRouter();
   const { userId, isLoading: isAuthLoading } = useAuthGuard();
   const { data: user } = useUser();
   const isAdmin = user?.role === "ADMIN";
