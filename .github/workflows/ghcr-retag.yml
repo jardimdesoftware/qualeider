@@ -1,0 +1,80 @@
+# =============================================================================
+# Reaplicar tag de versão no GHCR — QuaLact
+# =============================================================================
+# Publica a tag de uma versão (vX.Y.Z) numa imagem que já está no GHCR como
+# dev-<sha7>, sem recompilar. Serve para quando o CI de um componente rodou no
+# commit da release mas não aplicou a tag de versão (caso do backend v0.9.0).
+#
+# Antes de aplicar, confere que a tag git vX.Y.Z aponta para o commit da imagem
+# dev-<sha7>, para a versão nunca apontar para outro código.
+# =============================================================================
+
+name: Reaplicar tag de versão no GHCR
+
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: Imagem
+        required: true
+        type: choice
+        options:
+          - backend
+          - frontend
+      version:
+        description: Tag de versão já existente no git (ex. v0.9.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  retag:
+    name: Aplicar ${{ inputs.version }} em qualeider-${{ inputs.component }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/qualeider-${{ inputs.component }}
+      VERSION: ${{ inputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Resolver o commit da versão
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Versão inválida: ${VERSION}" >&2
+            exit 1
+          fi
+          sha="$(git rev-list -n 1 "refs/tags/${VERSION}")"
+          echo "source_tag=dev-${sha::7}" >> "$GITHUB_OUTPUT"
+          echo "Commit de ${VERSION}: ${sha}"
+
+      - name: Login no GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Aplicar a tag
+        shell: bash
+        env:
+          SOURCE_TAG: ${{ steps.source.outputs.source_tag }}
+        run: |
+          set -euo pipefail
+          if docker buildx imagetools inspect "${IMAGE}:${VERSION}" >/dev/null 2>&1; then
+            echo "${IMAGE}:${VERSION} já existe; nada a fazer."
+            exit 0
+          fi
+          docker buildx imagetools inspect "${IMAGE}:${SOURCE_TAG}" >/dev/null
+          docker buildx imagetools create --tag "${IMAGE}:${VERSION}" "${IMAGE}:${SOURCE_TAG}"
+          docker buildx imagetools inspect "${IMAGE}:${VERSION}"
