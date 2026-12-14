@@ -19,9 +19,9 @@ if (!out) {
   process.exit(1);
 }
 
-const GRAFANA = "http://localhost:3002";
-const PROMETHEUS = "http://localhost:9090";
-const PORTAINER = "https://localhost:9443";
+const GRAFANA = "http://127.0.0.1:3002";
+const PROMETHEUS = "http://127.0.0.1:9090";
+const PORTAINER = "https://127.0.0.1:9443";
 
 const shot = async (page, name) => {
   await page.screenshot({ path: join(out, name), fullPage: true });
