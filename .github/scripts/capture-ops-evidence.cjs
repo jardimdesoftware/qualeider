@@ -23,8 +23,8 @@ const GRAFANA = "http://127.0.0.1:3002";
 const PROMETHEUS = "http://127.0.0.1:9090";
 const PORTAINER = "https://127.0.0.1:9443";
 
-const shot = async (page, name) => {
-  await page.screenshot({ path: join(out, name), fullPage: true });
+const shot = async (page, name, fullPage = true) => {
+  await page.screenshot({ path: join(out, name), fullPage });
   console.log(`print: ${name}`);
 };
 
@@ -36,10 +36,13 @@ async function grafana(context) {
   await page.locator('button[type="submit"]').click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 30_000 });
 
-  await page.goto(`${GRAFANA}/d/qualact-api?orgId=1&from=now-30m&to=now&refresh=`);
-  await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(8_000);
-  await shot(page, "01-grafana-dashboard-qualact-api.png");
+  // O Grafana 11 desenha os painéis depois do load; espera um título de painel
+  // e o primeiro gráfico antes do print.
+  await page.goto(`${GRAFANA}/d/qualact-api?orgId=1&from=now-30m&to=now`);
+  await page.getByText("Requisições por segundo").first().waitFor({ timeout: 60_000 });
+  await page.locator("canvas").first().waitFor({ timeout: 60_000 }).catch(() => {});
+  await page.waitForTimeout(6_000);
+  await shot(page, "01-grafana-dashboard-qualact-api.png", false);
 
   await page.goto(`${GRAFANA}/connections/datasources`);
   await page.waitForLoadState("networkidle");
@@ -49,9 +52,11 @@ async function grafana(context) {
 
 async function prometheus(context) {
   const page = await context.newPage();
-  await page.goto(`${PROMETHEUS}/targets`);
-  await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(2_000);
+  // A interface do Prometheus fica consultando a API, então nunca chega a
+  // networkidle; espera o job da API aparecer.
+  await page.goto(`${PROMETHEUS}/targets`, { waitUntil: "domcontentloaded" });
+  await page.getByText("qualeider-api").first().waitFor({ timeout: 60_000 });
+  await page.waitForTimeout(3_000);
   await shot(page, "03-prometheus-targets.png");
   await page.close();
 }
@@ -68,13 +73,10 @@ async function portainer(context) {
   await page.waitForTimeout(2_000);
   await shot(page, "04-portainer-ambientes.png");
 
-  // Abre o ambiente "local" e a lista de containers pela própria interface,
-  // clicando, em vez de montar a URL com o id do ambiente.
-  await page.getByText("local", { exact: true }).first().click();
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("link", { name: "Containers" }).first().click();
-  await page.waitForLoadState("networkidle");
-  await page.waitForTimeout(4_000);
+  // O ambiente local é o primeiro criado pelo workflow (id 1).
+  await page.goto(`${PORTAINER}/#!/1/docker/containers`);
+  await page.getByText("qualeider-backend").first().waitFor({ timeout: 60_000 });
+  await page.waitForTimeout(3_000);
   await shot(page, "05-portainer-containers.png");
   await page.close();
 }
