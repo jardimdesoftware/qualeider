@@ -42,7 +42,7 @@ export default function AnimalProductionBarChart({
   return (
     <ChartCard title="Produção por Animal" subtitle="Total no mês, por vaca">
       {hasData ? (
-        <div className="flex-1 w-full min-h-0">
+        <div className="h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
@@ -76,6 +76,7 @@ export default function AnimalProductionBarChart({
       ) : (
         <div className="flex-1 flex items-center justify-center">
           <EmptyState
+            variant="compact"
             icon={<Milk size={ICON_SIZES.LG} />}
             title="Sem coletas no mês"
             description="Registre coletas para comparar a produção entre os animais."

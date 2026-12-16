@@ -18,8 +18,8 @@ export default function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[280px]">
-      <div className="mb-6">
+    <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col h-full min-h-[330px]">
+      <div className="mb-3">
         <h2 className="text-lg font-bold text-slate-800">{title}</h2>
         {subtitle && <p className="text-slate-500 text-sm">{subtitle}</p>}
       </div>

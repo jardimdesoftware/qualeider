@@ -163,6 +163,13 @@ export default function DashboardUser() {
         sevenDaysAgo.setDate(t.getDate() - 7);
         return collectionDate >= sevenDaysAgo && collectionDate <= t;
       })
+      // A API devolve as coletas da mais nova para a mais antiga; o gráfico
+      // precisa da ordem cronológica (dia mais antigo à esquerda).
+      .sort(
+        (a: any, b: any) =>
+          new Date(a.collectionDate).getTime() -
+          new Date(b.collectionDate).getTime(),
+      )
       .reduce(
         (acc: any, collection: any) => {
           const date = new Date(collection.collectionDate).toLocaleDateString(
@@ -396,7 +403,7 @@ export default function DashboardUser() {
           />
 
           {/* Gráficos — tendência em destaque no topo, comparativos abaixo */}
-          <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
             <MilkLast7DaysChart
               data={lineChartData}
               showEmptyAction={!isAdmin}
@@ -424,7 +431,7 @@ export default function DashboardUser() {
                 {totalAnimals !== 1 ? "s" : ""}
               </span>
             </div>
-            <div className="max-h-72 overflow-y-auto pr-1 pt-2">
+            <div className="pt-2">
               <HerdGrid
                 animals={animals}
                 productionByAnimalId={productionByAnimalId}
