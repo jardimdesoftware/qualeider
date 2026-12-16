@@ -49,7 +49,7 @@ export default function MilkLast7DaysChart({
   return (
     <ChartCard title="Leite Coletado" subtitle="Evolução dos últimos 7 dias">
       {hasCollections ? (
-        <div className="flex-1 w-full min-h-0">
+        <div className="h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
@@ -94,6 +94,7 @@ export default function MilkLast7DaysChart({
       ) : (
         <div className="flex-1 flex items-center justify-center">
           <EmptyState
+            variant="compact"
             icon={<Milk size={ICON_SIZES.LG} />}
             title="Sem dados recentes"
             description={emptyDescription}
