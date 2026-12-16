@@ -14,6 +14,25 @@ mantém o sistema.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-16
+
+### Pull requests
+- ci: workflow para reaplicar tag de versão no GHCR (#476)
+- perf(nginx): cache de /_next/static e gzip da API (#478)
+- ci(ops): liga a observabilidade e o Portainer em produção (#496)
+- feat(infra): VM de produção como código em Terraform (#501)
+- docs(changelog): registra a versão 0.10.0 (#502)
+- fix(observabilidade): Loki 3.x exige delete_request_store com retenção (#500)
+- fix(ops): túnel dos prints em 127.0.0.1 e busca real no Tempo (#503)
+- docs: publica o protótipo das telas no README (#504)
+- docs: registra a nota Excellent do Code Quality no README (#505)
+- fix(ops): tira os prints de observabilidade na própria VM (#506)
+- docs(evidencias): relatório k6 de 14/12/2026 após gzip e cache no nginx (#508)
+- fix(ops): espera os painéis antes dos prints de observabilidade (#509)
+- docs(evidencias): prints da observabilidade e do Portainer em produção (#511)
+- test(backend): gate de 90% também na config padrão do Jest (#513)
+- feat(users): conta padrão de aluno vinculada ao admin fixo (#522)
+
 ## [0.10.0] - 2026-12-14
 
 ### Pull requests
@@ -386,7 +405,8 @@ mantém o sistema.
 - Primeira versão publicada: backend NestJS + Prisma, frontend Next.js,
   imagens multi-arquitetura no GHCR.
 
-[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.3...v0.10.0
 [0.9.3]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.1...v0.9.2
