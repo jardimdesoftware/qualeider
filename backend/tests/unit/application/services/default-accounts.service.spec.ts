@@ -6,7 +6,7 @@ import { Status, UserRole } from '@/domain/enums/enums';
 import { BCRYPT_ROUNDS_USER_CREATION } from '@/common/constants/security.constants';
 import { BusinessException } from '@/common/exceptions/business.exception';
 
-describe('DefaultAccountsService (admin fixo único)', () => {
+describe('DefaultAccountsService (admin fixo e aluno padrão)', () => {
   let userRepository: jest.Mocked<Pick<IUserRepository, 'findByEmail' | 'create' | 'update'>>;
   let hashService: jest.Mocked<Pick<IHashService, 'hash'>>;
   let env: Record<string, string | undefined>;
@@ -30,14 +30,20 @@ describe('DefaultAccountsService (admin fixo único)', () => {
     expect(userRepository.create).not.toHaveBeenCalled();
   });
 
-  it('fora de teste e sem variáveis, cria o admin de teste embutido (e só ele)', async () => {
+  it('fora de teste e sem variáveis, cria o admin e o aluno de teste embutidos', async () => {
     env = {};
     await build().ensureDefaultAccounts();
 
     expect(hashService.hash).toHaveBeenCalledWith('Teste@12345', BCRYPT_ROUNDS_USER_CREATION);
-    expect(userRepository.create).toHaveBeenCalledTimes(1);
-    expect(userRepository.create).toHaveBeenCalledWith(
+    expect(hashService.hash).toHaveBeenCalledWith('Aluno@12345', BCRYPT_ROUNDS_USER_CREATION);
+    expect(userRepository.create).toHaveBeenCalledTimes(2);
+    expect(userRepository.create).toHaveBeenNthCalledWith(
+      1,
       expect.objectContaining({ email: 'admin@qualeider.test', role: UserRole.ADMIN, name: 'Administrador de Teste' }),
+    );
+    expect(userRepository.create).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ email: 'aluno@qualeider.test', role: UserRole.VAQUEIRO, name: 'Aluno de Teste', adminId: 1 }),
     );
   });
 
@@ -62,18 +68,105 @@ describe('DefaultAccountsService (admin fixo único)', () => {
     );
   });
 
-  it('não existe mais vaqueiro fixo: variáveis DEFAULT_VAQUEIRO_* são ignoradas', async () => {
+  it('DEFAULT_ALUNO_* cria o aluno (VAQUEIRO) vinculado ao admin; DEFAULT_VAQUEIRO_* é ignorado', async () => {
     env = {
       NODE_ENV: 'test',
       DEFAULT_ADMIN_EMAIL: 'admin@example.com',
       DEFAULT_ADMIN_PASSWORD: 'Admin@12345',
+      DEFAULT_ALUNO_EMAIL: ' Aluno@Example.com ',
+      DEFAULT_ALUNO_PASSWORD: 'Aluno@12345',
       DEFAULT_VAQUEIRO_EMAIL: 'vaq@example.com',
       DEFAULT_VAQUEIRO_PASSWORD: 'Vaq@12345',
     };
+    userRepository.create.mockImplementation(async (data: any) => ({ id: data.role === UserRole.ADMIN ? 3 : 4, ...data }) as any);
+
+    await build().ensureDefaultAccounts();
+
+    expect(userRepository.create).toHaveBeenCalledTimes(2);
+    expect(userRepository.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ email: 'aluno@example.com', role: UserRole.VAQUEIRO, name: 'Aluno', adminId: 3 }),
+    );
+    expect(userRepository.create).not.toHaveBeenCalledWith(expect.objectContaining({ email: 'vaq@example.com' }));
+  });
+
+  it('o aluno é vinculado ao admin que já existia', async () => {
+    env = {
+      NODE_ENV: 'test',
+      DEFAULT_ADMIN_EMAIL: 'admin@example.com',
+      DEFAULT_ADMIN_PASSWORD: 'Admin@12345',
+      DEFAULT_ALUNO_EMAIL: 'aluno@example.com',
+      DEFAULT_ALUNO_PASSWORD: 'Aluno@12345',
+    };
+    userRepository.findByEmail.mockImplementation(async (email: string) =>
+      email === 'admin@example.com' ? ({ id: 7, role: UserRole.ADMIN, status: Status.Active } as any) : null,
+    );
+
     await build().ensureDefaultAccounts();
 
     expect(userRepository.create).toHaveBeenCalledTimes(1);
-    expect(userRepository.create).not.toHaveBeenCalledWith(expect.objectContaining({ role: UserRole.VAQUEIRO }));
+    expect(userRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'aluno@example.com', role: UserRole.VAQUEIRO, adminId: 7 }),
+    );
+  });
+
+  it('sem admin válido o aluno não é criado', async () => {
+    env = {
+      NODE_ENV: 'test',
+      DEFAULT_ADMIN_EMAIL: 'admin@example.com',
+      DEFAULT_ADMIN_PASSWORD: 'fraca',
+      DEFAULT_ALUNO_EMAIL: 'aluno@example.com',
+      DEFAULT_ALUNO_PASSWORD: 'Aluno@12345',
+    };
+    await build().ensureDefaultAccounts();
+    expect(userRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('e-mail do admin padrão em conta que não é ADMIN: o aluno não é criado', async () => {
+    env = {
+      NODE_ENV: 'test',
+      DEFAULT_ADMIN_EMAIL: 'admin@example.com',
+      DEFAULT_ADMIN_PASSWORD: 'Admin@12345',
+      DEFAULT_ALUNO_EMAIL: 'aluno@example.com',
+      DEFAULT_ALUNO_PASSWORD: 'Aluno@12345',
+    };
+    userRepository.findByEmail.mockResolvedValue({ id: 9, role: UserRole.VAQUEIRO, status: Status.Active } as any);
+
+    await build().ensureDefaultAccounts();
+
+    expect(userRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('senha do aluno fora da política: só o admin é criado', async () => {
+    env = {
+      NODE_ENV: 'test',
+      DEFAULT_ADMIN_EMAIL: 'admin@example.com',
+      DEFAULT_ADMIN_PASSWORD: 'Admin@12345',
+      DEFAULT_ALUNO_EMAIL: 'aluno@example.com',
+      DEFAULT_ALUNO_PASSWORD: 'fraca',
+    };
+    await build().ensureDefaultAccounts();
+    expect(userRepository.create).toHaveBeenCalledTimes(1);
+    expect(userRepository.create).toHaveBeenCalledWith(expect.objectContaining({ role: UserRole.ADMIN }));
+  });
+
+  it('reativa o aluno padrão inativo', async () => {
+    env = {
+      NODE_ENV: 'test',
+      DEFAULT_ADMIN_EMAIL: 'admin@example.com',
+      DEFAULT_ADMIN_PASSWORD: 'Admin@12345',
+      DEFAULT_ALUNO_EMAIL: 'aluno@example.com',
+      DEFAULT_ALUNO_PASSWORD: 'Aluno@12345',
+    };
+    userRepository.findByEmail.mockImplementation(async (email: string) =>
+      email === 'admin@example.com'
+        ? ({ id: 7, role: UserRole.ADMIN, status: Status.Active } as any)
+        : ({ id: 8, role: UserRole.VAQUEIRO, status: Status.Inactive } as any),
+    );
+
+    await build().ensureDefaultAccounts();
+
+    expect(userRepository.update).toHaveBeenCalledTimes(1);
+    expect(userRepository.update).toHaveBeenCalledWith(8, { status: Status.Active });
   });
 
   it('não toca em conta que já existe', async () => {
@@ -117,6 +210,11 @@ describe('DefaultAccountsService (admin fixo único)', () => {
       expect(build().getDefaultEmails()).toEqual(['admin@example.com']);
     });
 
+    it('fora de teste e sem variáveis, devolve o admin e o aluno embutidos', () => {
+      env = {};
+      expect(build().getDefaultEmails()).toEqual(['admin@qualeider.test', 'aluno@qualeider.test']);
+    });
+
     it('vazio quando a criação está desligada', () => {
       env = { DEFAULT_ACCOUNTS_DISABLED: 'true' };
       expect(build().getDefaultEmails()).toEqual([]);
@@ -127,7 +225,7 @@ describe('DefaultAccountsService (admin fixo único)', () => {
     const ADMIN_EMAIL = 'admin@example.com';
 
     beforeEach(() => {
-      env = { DEFAULT_ADMIN_EMAIL: ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD: 'Admin@12345' };
+      env = { NODE_ENV: 'test', DEFAULT_ADMIN_EMAIL: ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD: 'Admin@12345' };
     });
 
     it('duas chamadas simultâneas compartilham uma única execução e criam a conta uma só vez', async () => {
