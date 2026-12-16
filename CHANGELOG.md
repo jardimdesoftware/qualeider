@@ -14,6 +14,12 @@ mantém o sistema.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-16
+
+### Pull requests
+- fix(frontend): gráficos do painel cabem nos cards e seguem a ordem dos dias (#527)
+- feat(frontend): login pelo Google como caminho principal (#526)
+
 ## [0.10.0] - 2026-12-14
 
 ### Pull requests
@@ -386,7 +392,8 @@ mantém o sistema.
 - Primeira versão publicada: backend NestJS + Prisma, frontend Next.js,
   imagens multi-arquitetura no GHCR.
 
-[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.11.0...v0.12.0
 [0.10.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.3...v0.10.0
 [0.9.3]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.2...v0.9.3
 [0.9.2]: https://github.com/jardimdesoftware/qualeider/compare/v0.9.1...v0.9.2
