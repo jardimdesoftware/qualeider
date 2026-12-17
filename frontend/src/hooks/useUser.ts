@@ -4,7 +4,7 @@ import { jwtDecode } from "jwt-decode";
 
 export interface TokenPayload {
   sub: string | number;
-  role?: "ADMIN" | "VAQUEIRO" | null;
+  role?: "ADMIN" | "VAQUEIRO" | "VISUALIZADOR" | null;
   name?: string;
   email?: string;
   exp?: number;

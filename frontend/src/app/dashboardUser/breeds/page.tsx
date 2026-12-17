@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useReadOnly } from "@/hooks/useReadOnly";
 import { useForm } from "react-hook-form";
 import { DashboardLayout } from "@/components/layout";
 import { PageHeader } from "@/components/dashboard";
@@ -166,7 +167,8 @@ function BreedModal({
 
 export default function BreedsPage() {
   useAuthGuard();
-  const { isChecking } = useRoleGuard(["ADMIN"]);
+  const { isChecking } = useRoleGuard(["ADMIN", "VISUALIZADOR"]);
+  const readOnly = useReadOnly();
 
   const { data: breeds = [], isLoading, isError } = useBreeds();
   const deleteBreed = useDeleteBreed();
@@ -259,14 +261,16 @@ export default function BreedsPage() {
                 className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent"
               />
             </div>
-            <Button
-              variant="primary"
-              onClick={openCreate}
-              className="flex items-center gap-2 shrink-0"
-            >
-              <Plus size={16} />
-              Nova Raça
-            </Button>
+            {!readOnly && (
+              <Button
+                variant="primary"
+                onClick={openCreate}
+                className="flex items-center gap-2 shrink-0"
+              >
+                <Plus size={16} />
+                Nova Raça
+              </Button>
+            )}
           </div>
 
           {/* Loading */}
@@ -348,20 +352,24 @@ export default function BreedsPage() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => openEdit(breed)}
-                              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                              title="Editar"
-                            >
-                              <Pencil size={16} />
-                            </button>
-                            <button
-                              onClick={() => setConfirmDelete(breed)}
-                              className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
-                              title="Excluir"
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                            {!readOnly && (
+                              <button
+                                onClick={() => openEdit(breed)}
+                                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                                title="Editar"
+                              >
+                                <Pencil size={16} />
+                              </button>
+                            )}
+                            {!readOnly && (
+                              <button
+                                onClick={() => setConfirmDelete(breed)}
+                                className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Excluir"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

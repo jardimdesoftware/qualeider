@@ -32,7 +32,8 @@ interface AccountSpec {
 }
 
 const ADMIN_SPEC: AccountSpec = { prefix: 'DEFAULT_ADMIN', role: UserRole.ADMIN, label: 'ADMIN', fallbackName: 'Administrador' };
-const ALUNO_SPEC: AccountSpec = { prefix: 'DEFAULT_ALUNO', role: UserRole.VAQUEIRO, label: 'ALUNO', fallbackName: 'Aluno' };
+// Aluno = perfil VISUALIZADOR: ve o painel do admin, mas nao altera nada.
+const ALUNO_SPEC: AccountSpec = { prefix: 'DEFAULT_ALUNO', role: UserRole.VISUALIZADOR, label: 'ALUNO', fallbackName: 'Aluno' };
 
 /**
  * Garante, na subida da aplicacao, as contas fixas do sistema (login por e-mail e

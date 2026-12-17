@@ -18,6 +18,7 @@ import DashboardLoading from "@/components/dashboard/DashboardLoading";
 import { MilkingPlace } from "@/interfaces/daily-collection";
 import { CollectionItem } from "@/schemas/collection";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { useRoleGuard } from "@/hooks/useRoleGuard";
 import {
   useDailyCollection,
   ConfirmedItemMap,
@@ -44,6 +45,8 @@ function animalLabel(a: Animal): string {
 export default function DailyForm() {
   const router = useRouter();
   const { userId, isLoading: isAuthLoading } = useAuthGuard();
+  // Visualizador nao registra coletas: volta para o painel.
+  useRoleGuard(["ADMIN", "VAQUEIRO"]);
   const { validateCollectionItems, transformConfirmedItemsToPayload } =
     useDailyCollection();
 

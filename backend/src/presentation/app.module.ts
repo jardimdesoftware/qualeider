@@ -25,6 +25,7 @@ import * as path from 'path';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AppThrottlerGuard } from '@/guards/app-throttler-guards';
 import { JwtAuthGuard } from '@/application/guards/jwt-auth.guard';
+import { ReadOnlyRoleGuard } from '@/application/guards/read-only-role.guard';
 import { ResponseFormatInterceptor } from '@/common/interceptors/response-format.interceptor';
 
 
@@ -73,6 +74,11 @@ import { HealthController } from './controllers/health.controller';
     {
       provide: APP_GUARD,
       useClass: AppThrottlerGuard,
+    },
+    // Perfil VISUALIZADOR: recusa toda escrita (precisa do usuário do JWT).
+    {
+      provide: APP_GUARD,
+      useClass: ReadOnlyRoleGuard,
     },
     {
       provide: APP_INTERCEPTOR,

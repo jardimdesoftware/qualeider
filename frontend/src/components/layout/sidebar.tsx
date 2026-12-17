@@ -24,9 +24,9 @@ import AppVersionBadge from "@/components/global/AppVersionBadge";
 export default function Sidebar() {
   const [isMobile, setIsMobile] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [userPermRole, setUserPermRole] = useState<"ADMIN" | "VAQUEIRO" | null>(
-    null,
-  );
+  const [userPermRole, setUserPermRole] = useState<
+    "ADMIN" | "VAQUEIRO" | "VISUALIZADOR" | null
+  >(null);
   const [pathname, setPathname] = useState("");
   const [mounted, setMounted] = useState(false);
 
@@ -59,7 +59,9 @@ export default function Sidebar() {
     window.location.href = "/login";
   };
 
-  const isAdmin = userPermRole === "ADMIN";
+  // Visualizador ve o painel do admin (somente leitura), menos Funcionarios.
+  const isViewer = userPermRole === "VISUALIZADOR";
+  const isAdmin = userPermRole === "ADMIN" || isViewer;
 
   // Identidade visual: Admin usa tom slate escuro, Vaqueiro mantem o verde institucional
   const sidebarBg = isAdmin ? "bg-admin-background" : "bg-green-background";
@@ -126,7 +128,13 @@ export default function Sidebar() {
     },
   ];
 
-  const menuItems = allMenuItems.filter((item) => !item.adminOnly || isAdmin);
+  // Escondidos do visualizador: telas que so servem para alterar dados.
+  const hiddenForViewer = ["/manageUsers", "/dailyForm"];
+  const menuItems = allMenuItems.filter(
+    (item) =>
+      (!item.adminOnly || isAdmin) &&
+      !(isViewer && hiddenForViewer.includes(item.link)),
+  );
 
   if (!mounted) return <div className="w-64" />;
 
