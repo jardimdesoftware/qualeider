@@ -14,6 +14,12 @@ mantém o sistema.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-17
+
+### Pull requests
+- docs(changelog): registra a versão 0.12.1 (#534)
+- feat(users): perfil visualizador somente leitura para a conta de aluno (#536)
+
 ## [0.12.1] - 2026-12-17
 
 ### Pull requests
@@ -418,7 +424,8 @@ mantém o sistema.
 - Primeira versão publicada: backend NestJS + Prisma, frontend Next.js,
   imagens multi-arquitetura no GHCR.
 
-[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/jardimdesoftware/qualeider/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/jardimdesoftware/qualeider/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/jardimdesoftware/qualeider/compare/v0.10.0...v0.11.0
