@@ -56,9 +56,11 @@ function greetingForHour(hour: number): string {
 export default function DashboardUser() {
   const { userId, isLoading: isAuthLoading } = useAuthGuard();
   const { data: user } = useUser();
-  const isAdmin = user?.role === "ADMIN";
+  // Visualizador ve o painel do admin, mas sem Funcionarios e sem alterar nada.
+  const isViewer = user?.role === "VISUALIZADOR";
+  const isAdmin = user?.role === "ADMIN" || isViewer;
 
-  const { data: teamUsers = [] } = useUsers({ enabled: isAdmin });
+  const { data: teamUsers = [] } = useUsers({ enabled: isAdmin && !isViewer });
   // O JWT não carrega o nome: busca na lista de usuários, com o e-mail como reserva.
   const displayName =
     user?.name ??
@@ -297,18 +299,20 @@ export default function DashboardUser() {
 
             {isAdmin ? (
               <div className="flex flex-wrap items-center gap-2.5">
-                <Link
-                  href="/manageUsers"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 hover:shadow-sm transition-all"
-                >
-                  <Users size={ICON_SIZES.XS} />
-                  Funcionários
-                  {activeEmployees > 0 && (
-                    <span className="text-slate-400 font-normal">
-                      · {activeEmployees} ativos
-                    </span>
-                  )}
-                </Link>
+                {!isViewer && (
+                  <Link
+                    href="/manageUsers"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 hover:shadow-sm transition-all"
+                  >
+                    <Users size={ICON_SIZES.XS} />
+                    Funcionários
+                    {activeEmployees > 0 && (
+                      <span className="text-slate-400 font-normal">
+                        · {activeEmployees} ativos
+                      </span>
+                    )}
+                  </Link>
+                )}
                 <Link
                   href="/dashboardUser/reports"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-primary hover:bg-brand-primary-hover transition-colors shadow-sm"
@@ -371,9 +375,19 @@ export default function DashboardUser() {
                       ? "Assim que um funcionário registrar a primeira coleta, o histórico aparece aqui."
                       : "Registre sua primeira coleta para visualizar o histórico."
                   }
-                  actionHref={isAdmin ? "/manageUsers" : "/dailyForm"}
+                  actionHref={
+                    isViewer
+                      ? undefined
+                      : isAdmin
+                        ? "/manageUsers"
+                        : "/dailyForm"
+                  }
                   actionLabel={
-                    isAdmin ? "Gerenciar funcionários" : "Registrar coleta"
+                    isViewer
+                      ? undefined
+                      : isAdmin
+                        ? "Gerenciar funcionários"
+                        : "Registrar coleta"
                   }
                 />
               )}
@@ -396,7 +410,7 @@ export default function DashboardUser() {
                 label: "anos (idade média)",
                 value: averageAnimalAge.toFixed(1),
               },
-              ...(isAdmin
+              ...(isAdmin && !isViewer
                 ? [{ label: "funcionários ativos", value: activeEmployees }]
                 : []),
             ]}

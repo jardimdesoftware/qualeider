@@ -19,7 +19,7 @@ import DashboardLoading from "@/components/dashboard/DashboardLoading";
 
 export default function ReportsPage() {
   useAuthGuard();
-  const { isChecking } = useRoleGuard(["ADMIN"]);
+  const { isChecking } = useRoleGuard(["ADMIN", "VISUALIZADOR"]);
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);

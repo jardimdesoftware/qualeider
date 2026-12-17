@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUserRoleFromToken } from "@/utils/auth";
 
-export type AppRole = "ADMIN" | "VAQUEIRO";
+export type AppRole = "ADMIN" | "VAQUEIRO" | "VISUALIZADOR";
 
 /**
  * Protege uma pagina dentro de dashboardUser para que apenas usuarios com um

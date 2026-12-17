@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useReadOnly } from "@/hooks/useReadOnly";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -347,6 +348,7 @@ export default function ManageAnimals() {
   const animals = animalsRaw as Animal[];
   const deleteAnimal = useDeleteAnimal();
   const inativarAnimal = useInativarAnimal();
+  const readOnly = useReadOnly();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAnimal, setEditingAnimal] = useState<Animal | null>(null);
@@ -473,14 +475,16 @@ export default function ManageAnimals() {
                 className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent"
               />
             </div>
-            <Button
-              variant="primary"
-              onClick={openCreate}
-              className="flex items-center gap-2 shrink-0"
-            >
-              <Plus size={16} />
-              Novo Animal
-            </Button>
+            {!readOnly && (
+              <Button
+                variant="primary"
+                onClick={openCreate}
+                className="flex items-center gap-2 shrink-0"
+              >
+                <Plus size={16} />
+                Novo Animal
+              </Button>
+            )}
           </div>
 
           {animals.length === 0 && (
@@ -612,20 +616,24 @@ export default function ManageAnimals() {
                             >
                               <Eye size={16} />
                             </button>
-                            <button
-                              onClick={() => openEdit(animal)}
-                              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                              title="Editar"
-                            >
-                              <Pencil size={16} />
-                            </button>
-                            <button
-                              onClick={() => setConfirmDelete(animal)}
-                              className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
-                              title="Excluir"
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                            {!readOnly && (
+                              <button
+                                onClick={() => openEdit(animal)}
+                                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                                title="Editar"
+                              >
+                                <Pencil size={16} />
+                              </button>
+                            )}
+                            {!readOnly && (
+                              <button
+                                onClick={() => setConfirmDelete(animal)}
+                                className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Excluir"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

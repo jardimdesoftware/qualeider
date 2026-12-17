@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useReadOnly } from "@/hooks/useReadOnly";
 import { Pencil, Trash2 } from "lucide-react";
 import { DashboardLayout } from "@/components/layout";
 import { PageHeader } from "@/components/dashboard";
@@ -34,7 +35,8 @@ const selectCls =
  */
 export default function CollectionHistory() {
   const { userId, isLoading: authLoading } = useAuthGuard();
-  const { isChecking: roleChecking } = useRoleGuard(["ADMIN"]);
+  const { isChecking: roleChecking } = useRoleGuard(["ADMIN", "VISUALIZADOR"]);
+  const readOnly = useReadOnly();
   const { data: rawCollections = [], isLoading: loading } =
     useUserCollections(userId);
   const { data: destinations = [] } = useDestinations();
@@ -142,7 +144,9 @@ export default function CollectionHistory() {
                 className={selectCls}
                 value={authorFilter ?? ""}
                 onChange={(e) =>
-                  setAuthorFilter(e.target.value ? Number(e.target.value) : null)
+                  setAuthorFilter(
+                    e.target.value ? Number(e.target.value) : null,
+                  )
                 }
               >
                 <option value="">Todos</option>
@@ -244,22 +248,28 @@ export default function CollectionHistory() {
                             >
                               Ver
                             </button>
-                            <span className="text-gray-300">|</span>
-                            <button
-                              onClick={() => setEditingCollection(item)}
-                              title="Editar coleta"
-                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              onClick={() => setConfirmDelete(item)}
-                              disabled={deletingId === item.id}
-                              title="Excluir coleta"
-                              className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-40"
-                            >
-                              <Trash2 size={15} />
-                            </button>
+                            {!readOnly && (
+                              <>
+                                <span className="text-gray-300">|</span>
+                                <button
+                                  onClick={() => setEditingCollection(item)}
+                                  title="Editar coleta"
+                                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                                >
+                                  <Pencil size={15} />
+                                </button>
+                              </>
+                            )}
+                            {!readOnly && (
+                              <button
+                                onClick={() => setConfirmDelete(item)}
+                                disabled={deletingId === item.id}
+                                title="Excluir coleta"
+                                className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-40"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -291,9 +301,12 @@ export default function CollectionHistory() {
         title="Excluir coleta"
         message={`Excluir a coleta de ${
           confirmDelete
-            ? new Date(confirmDelete.collectionDate).toLocaleDateString("pt-BR", {
-                timeZone: "UTC",
-              })
+            ? new Date(confirmDelete.collectionDate).toLocaleDateString(
+                "pt-BR",
+                {
+                  timeZone: "UTC",
+                },
+              )
             : ""
         } (${confirmDelete?.quantity ?? 0} L)? Ela deixa de aparecer na lista.`}
         confirmText="Sim, Excluir"

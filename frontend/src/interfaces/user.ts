@@ -1,6 +1,7 @@
 export enum UserRole {
   ADMIN = "ADMIN",
   VAQUEIRO = "VAQUEIRO",
+  VISUALIZADOR = "VISUALIZADOR",
 }
 
 export enum UserType {

@@ -43,7 +43,7 @@ describe('DefaultAccountsService (admin fixo e aluno padrão)', () => {
     );
     expect(userRepository.create).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({ email: 'aluno@qualeider.test', role: UserRole.VAQUEIRO, name: 'Aluno de Teste', adminId: 1 }),
+      expect.objectContaining({ email: 'aluno@qualeider.test', role: UserRole.VISUALIZADOR, name: 'Aluno de Teste', adminId: 1 }),
     );
   });
 
@@ -68,7 +68,7 @@ describe('DefaultAccountsService (admin fixo e aluno padrão)', () => {
     );
   });
 
-  it('DEFAULT_ALUNO_* cria o aluno (VAQUEIRO) vinculado ao admin; DEFAULT_VAQUEIRO_* é ignorado', async () => {
+  it('DEFAULT_ALUNO_* cria o aluno (VISUALIZADOR) vinculado ao admin; DEFAULT_VAQUEIRO_* é ignorado', async () => {
     env = {
       NODE_ENV: 'test',
       DEFAULT_ADMIN_EMAIL: 'admin@example.com',
@@ -84,7 +84,7 @@ describe('DefaultAccountsService (admin fixo e aluno padrão)', () => {
 
     expect(userRepository.create).toHaveBeenCalledTimes(2);
     expect(userRepository.create).toHaveBeenLastCalledWith(
-      expect.objectContaining({ email: 'aluno@example.com', role: UserRole.VAQUEIRO, name: 'Aluno', adminId: 3 }),
+      expect.objectContaining({ email: 'aluno@example.com', role: UserRole.VISUALIZADOR, name: 'Aluno', adminId: 3 }),
     );
     expect(userRepository.create).not.toHaveBeenCalledWith(expect.objectContaining({ email: 'vaq@example.com' }));
   });
@@ -105,7 +105,7 @@ describe('DefaultAccountsService (admin fixo e aluno padrão)', () => {
 
     expect(userRepository.create).toHaveBeenCalledTimes(1);
     expect(userRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ email: 'aluno@example.com', role: UserRole.VAQUEIRO, adminId: 7 }),
+      expect.objectContaining({ email: 'aluno@example.com', role: UserRole.VISUALIZADOR, adminId: 7 }),
     );
   });
 

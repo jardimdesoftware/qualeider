@@ -15,16 +15,20 @@ import { getUserRoleFromToken } from "@/utils/auth";
 const ROLE_LABELS: Record<UserRole, string> = {
   [UserRole.ADMIN]: "Admin",
   [UserRole.VAQUEIRO]: "Vaqueiro",
+  [UserRole.VISUALIZADOR]: "Visualizador",
 };
 
 const ROLE_BADGE_CLASSES: Record<UserRole, string> = {
   [UserRole.ADMIN]: "bg-blue-100 text-blue-800 border border-blue-200",
   [UserRole.VAQUEIRO]: "bg-amber-100 text-amber-800 border border-amber-200",
+  [UserRole.VISUALIZADOR]:
+    "bg-slate-100 text-slate-700 border border-slate-200",
 };
 
 const ROLE_AVATAR_CLASSES: Record<UserRole, string> = {
   [UserRole.ADMIN]: "bg-slate-700",
   [UserRole.VAQUEIRO]: "bg-amber-600",
+  [UserRole.VISUALIZADOR]: "bg-slate-500",
 };
 
 function initials(name: string): string {

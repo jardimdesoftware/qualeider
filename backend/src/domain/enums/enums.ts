@@ -1,6 +1,8 @@
 export enum UserRole {
   ADMIN = 'ADMIN',
   VAQUEIRO = 'VAQUEIRO',
+  /** Somente leitura: vê o painel do admin, menos Funcionários, e não altera nada. */
+  VISUALIZADOR = 'VISUALIZADOR',
 }
 
 export enum UserType {

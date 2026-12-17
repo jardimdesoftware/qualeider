@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useReadOnly } from "@/hooks/useReadOnly";
 import { useForm } from "react-hook-form";
 import { DashboardLayout } from "@/components/layout";
 import { PageHeader } from "@/components/dashboard";
@@ -69,7 +70,10 @@ function DestinationModal({
 
     try {
       if (isEditing) {
-        await updateDestination.mutateAsync({ id: editingDestination.id, data: payload });
+        await updateDestination.mutateAsync({
+          id: editingDestination.id,
+          data: payload,
+        });
         onSuccess("Destino atualizado com sucesso!");
       } else {
         await createDestination.mutateAsync(payload);
@@ -166,20 +170,24 @@ function DestinationModal({
 
 export default function DestinationsPage() {
   useAuthGuard();
-  const { isChecking } = useRoleGuard(["ADMIN"]);
+  const { isChecking } = useRoleGuard(["ADMIN", "VISUALIZADOR"]);
+  const readOnly = useReadOnly();
 
   const { data: destinations = [], isLoading, isError } = useDestinations();
   const deleteDestination = useDeleteDestination();
   const [search, setSearch] = useState("");
   const filtered = useMemo(
     () =>
-      destinations.filter((b) => b.name.toLowerCase().includes(search.toLowerCase())),
+      destinations.filter((b) =>
+        b.name.toLowerCase().includes(search.toLowerCase()),
+      ),
     [destinations, search],
   );
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingDestination, setEditingDestination] = useState<Destination | null>(null);
+  const [editingDestination, setEditingDestination] =
+    useState<Destination | null>(null);
 
   // Confirmação de exclusão
   const [confirmDelete, setConfirmDelete] = useState<Destination | null>(null);
@@ -259,14 +267,16 @@ export default function DestinationsPage() {
                 className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent"
               />
             </div>
-            <Button
-              variant="primary"
-              onClick={openCreate}
-              className="flex items-center gap-2 shrink-0"
-            >
-              <Plus size={16} />
-              Novo Destino
-            </Button>
+            {!readOnly && (
+              <Button
+                variant="primary"
+                onClick={openCreate}
+                className="flex items-center gap-2 shrink-0"
+              >
+                <Plus size={16} />
+                Novo Destino
+              </Button>
+            )}
           </div>
 
           {/* Loading */}
@@ -348,20 +358,24 @@ export default function DestinationsPage() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => openEdit(destination)}
-                              className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-                              title="Editar"
-                            >
-                              <Pencil size={16} />
-                            </button>
-                            <button
-                              onClick={() => setConfirmDelete(destination)}
-                              className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
-                              title="Excluir"
-                            >
-                              <Trash2 size={16} />
-                            </button>
+                            {!readOnly && (
+                              <button
+                                onClick={() => openEdit(destination)}
+                                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                                title="Editar"
+                              >
+                                <Pencil size={16} />
+                              </button>
+                            )}
+                            {!readOnly && (
+                              <button
+                                onClick={() => setConfirmDelete(destination)}
+                                className="p-2 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Excluir"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

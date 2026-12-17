@@ -50,6 +50,7 @@ enum Status {
 enum UserRole {
   ADMIN
   VAQUEIRO
+  VISUALIZADOR
 }
 
 enum ActivityEventType {

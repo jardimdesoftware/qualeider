@@ -3,7 +3,7 @@ import { logger } from "./logger";
 
 export interface TokenPayload {
   sub: string | number;
-  role?: "ADMIN" | "VAQUEIRO" | null;
+  role?: "ADMIN" | "VAQUEIRO" | "VISUALIZADOR" | null;
   name?: string;
   email?: string;
 }
@@ -31,7 +31,8 @@ export function decodeToken(token: string): TokenPayload | null {
 /**
  * Get user role from stored token (ADMIN | VAQUEIRO)
  */
-export function getUserRoleFromToken(): "ADMIN" | "VAQUEIRO" | null {
+export function getUserRoleFromToken():
+  "ADMIN" | "VAQUEIRO" | "VISUALIZADOR" | null {
   const token = getAuthToken();
   if (!token) return null;
 
