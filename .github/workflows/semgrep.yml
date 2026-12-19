@@ -46,7 +46,7 @@ jobs:
 
       - name: Upload SARIF to code scanning
         if: always() && hashFiles('security-reports/semgrep/semgrep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@7999b86c43a865dc79d8923397f35af22de63401 # v4
+        uses: github/codeql-action/upload-sarif@85fbd84f16fa50e45d9220231f4d97196476e3bf # v4
         with:
           sarif_file: security-reports/semgrep/semgrep.sarif
 
